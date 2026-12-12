@@ -1306,7 +1306,7 @@ body::after{
       <div class="step-title" style="margin-bottom:.4rem;">Une dernière question...</div>
       <div class="candidature-box">
         <p class="candidature-question">
-          Souhaites-tu te présenter au <strong>couronnement du Bal</strong> ?
+          Veux-tu porter ta candidature en tant que <strong id="titreRoyal">roi ou reine</strong> au couronnement du Bal ?
         </p>
         <p class="candidature-note">
           Ta réponse sera strictement confidentielle.<br>Elle aidera le comité à constituer la liste des candidats.
@@ -1599,6 +1599,10 @@ function stopPreview(){
 }
 
 function goTo(viewId, noHistory){
+  if(viewId === 'viewCandidature'){
+    const g = GENRE[state.nom];
+    document.getElementById('titreRoyal').textContent = g === 'f' ? 'reine' : g === 'h' ? 'roi' : 'roi ou reine';
+  }
   // Stopper toujours la preview audio quand on change de vue
   stopPreview();
   if(!noHistory){
