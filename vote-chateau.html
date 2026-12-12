@@ -1376,12 +1376,11 @@ body::after{
     <!-- VUE 7 : ATTENTE CONFIRMATION -->
     <div class="view" id="viewAttente">
       <div style="text-align:center;padding:3rem 1rem;max-width:620px;margin:0 auto;">
-        <div class="loader-golden"></div>
         <h1 class="titre-or" style="font-size:clamp(1.5rem,2.8vw,2rem);margin-top:2rem;">Inscription enregistrée</h1>
         <p class="merci-text">
           Il te reste à payer les 5 € sur Helloasso.<br>
           Tu recevras ensuite un <strong>mail de confirmation</strong> de leur part.<br><br>
-          <a class="btn btn-primary" id="lienPaiement" target="_blank" rel="noopener">Payer 5,00 € sur Helloasso</a>
+          <a class="btn btn-primary" id="lienPaiement">Payer 5,00 € sur Helloasso</a>
         </p>
         <div class="paiement-notes" style="margin-top:2rem;">
           <div class="paiement-note">
@@ -1868,7 +1867,10 @@ function allerAuPaiement(){
 }
 
 async function lancerPaiement(){
-  if(await stockerInscription('en_attente')) goTo('viewAttente', true);
+  if(await stockerInscription('en_attente')){
+    goTo('viewAttente', true);
+    window.location.href = HELLOASSO_URL;
+  }
 }
 
 
