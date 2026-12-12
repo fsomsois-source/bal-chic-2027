@@ -1920,22 +1920,23 @@ async function checkAdminPassword(){
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({email: document.getElementById('adminEmail').value.trim(), password: document.getElementById('adminPassword').value, returnSecureToken:true})
     });
-    if(!r.ok) throw new Error('login');
+    if(!r.ok) throw new Error('connexion ' + ((await r.json().catch(()=>({}))).error || {}).message);
     adminToken = (await r.json()).idToken;
     await chargerReponses();
     document.getElementById('adminLogin').style.display = 'none';
     document.getElementById('adminDashboard').style.display = 'block';
     renderDashboard();
   }catch(e){
+    document.getElementById('pwdError').textContent = 'Échec : ' + e.message;
     document.getElementById('pwdError').classList.add('active');
   }
 }
 async function chargerReponses(){
   const r = await fetch(DB_URL + '/reponses.json?auth=' + adminToken);
-  if(!r.ok) throw new Error('lecture');
+  if(!r.ok) throw new Error('lecture des réponses ' + r.status);
   const data = await r.json() || {};
   const rl = await fetch(DB_URL + '/listes.json?auth=' + adminToken);
-  if(!rl.ok) throw new Error('listes');
+  if(!rl.ok) throw new Error('lecture des listes ' + rl.status);
   Object.values(await rl.json() || {}).forEach(chargerListes);
   const vus = new Map();
   doublons = [];
