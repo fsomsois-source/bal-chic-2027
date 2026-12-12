@@ -1306,7 +1306,7 @@ body::after{
       <div class="step-title" style="margin-bottom:.4rem;">Une dernière question...</div>
       <div class="candidature-box">
         <p class="candidature-question">
-          Veux-tu porter ta candidature en tant que <strong id="titreRoyal">roi ou reine</strong> au couronnement du Bal ?
+          Souhaites-tu te porter <span id="titreRoyal">candidat(e)</span> à l'élection de la <strong>reine</strong> et du <strong>roi</strong> de la soirée ?
         </p>
         <p class="candidature-note">
           Ta réponse sera strictement confidentielle.<br>Elle aidera le comité à constituer la liste des candidats.
@@ -1601,7 +1601,7 @@ function stopPreview(){
 function goTo(viewId, noHistory){
   if(viewId === 'viewCandidature'){
     const g = GENRE[state.nom];
-    document.getElementById('titreRoyal').textContent = g === 'f' ? 'reine' : g === 'h' ? 'roi' : 'roi ou reine';
+    document.getElementById('titreRoyal').textContent = g === 'f' ? 'candidate' : g === 'h' ? 'candidat' : 'candidat(e)';
   }
   // Stopper toujours la preview audio quand on change de vue
   stopPreview();
