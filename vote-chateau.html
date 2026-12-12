@@ -290,10 +290,11 @@ body::after{
 
 /* === CLASSE / NAME SELECTION === */
 .step-label{
-  font-family:'Italiana',serif;
-  font-size:clamp(.85rem,1.3vw,1rem);
-  letter-spacing:.3em;
-  color:var(--or);
+  font-family:'Cormorant Garamond',serif;
+  font-weight:700;
+  font-size:1.35rem;
+  letter-spacing:.12em;
+  color:var(--or-clair);
   text-transform:uppercase;
   text-align:center;
   margin-bottom:.5rem;
@@ -633,6 +634,15 @@ body::after{
 }
 .paiement-prix-card::before{top:-6px;left:-6px;border-right:none;border-bottom:none;}
 .paiement-prix-card::after{bottom:-6px;right:-6px;border-left:none;border-top:none;}
+.fleche-bas{
+  position:absolute;top:50%;margin-top:-22px;width:30px;height:44px;
+  color:var(--or-clair);filter:drop-shadow(0 0 6px rgba(201,160,76,.7));
+  animation:descendre 1.4s ease-in-out infinite;pointer-events:none;
+}
+.fleche-bas.gauche{left:14px;}
+.fleche-bas.droite{right:14px;}
+@keyframes descendre{0%,100%{transform:translateY(-6px);}50%{transform:translateY(8px);}}
+.paiement-prix-card{padding-left:52px;padding-right:52px;}
 .prix-label{
   font-family:'Italiana',serif;
   letter-spacing:.3em;
@@ -1232,7 +1242,7 @@ body::after{
         <div class="event-hours">19h30 à 23h00</div>
       </div>
       <p class="intro-text">
-        Bienvenue, cher invité du <span>Bal</span>.<br>
+        Bienvenue, cher(e) invité(e) du <span>Bal</span>.<br>
         Inscris-toi et choisis <span>un morceau</span> qui te fait vibrer. Il rejoindra la playlist de la soirée.<br>
         <em style="opacity:.75">Un seul choix par élève.</em><br>
         <small style="opacity:.7">Ton nom, ta classe et tes réponses servent uniquement à organiser le bal. Seuls les organisateurs les voient. Ils seront effacés après la soirée. Contact : somsois.english@gmail.com</small>
@@ -1299,7 +1309,7 @@ body::after{
           Souhaites-tu te présenter au <strong>couronnement du Bal</strong> ?
         </p>
         <p class="candidature-note">
-          Ta réponse est strictement confidentielle. Elle aidera le comité à constituer la liste des candidats.
+          Ta réponse sera strictement confidentielle.<br>Elle aidera le comité à constituer la liste des candidats.
         </p>
         <div class="cand-buttons">
           <button class="cand-btn" data-cand="oui" onclick="setCandidature('oui',this)">Oui</button>
@@ -1319,7 +1329,7 @@ body::after{
           Un de mes <strong>parents / responsables légaux</strong> est volontaire pour aider à encadrer la soirée.
         </p>
         <p class="candidature-note">
-          <strong>10 places disponibles au total</strong> parmi l'ensemble des élèves. L'organisation reviendra vers les volontaires pour confirmer. Si tu cliques "oui", nous te recontacterons avec les détails pratiques.
+          <strong>10 parents nécessaires au total</strong> parmi l'ensemble des élèves. L'organisation reviendra vers les volontaires pour confirmer. Si tu cliques "oui", nous te recontacterons avec les détails pratiques.
         </p>
         <div class="cand-buttons">
           <button class="cand-btn" data-chap="oui" onclick="setChaperon('oui',this)">Oui, volontaire</button>
@@ -1345,6 +1355,8 @@ body::after{
         </div>
 
         <div class="paiement-prix-card">
+          <svg class="fleche-bas gauche" viewBox="0 0 30 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3v26M5 22l10 12 10-12M11 40h8"/></svg>
+          <svg class="fleche-bas droite" viewBox="0 0 30 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3v26M5 22l10 12 10-12M11 40h8"/></svg>
           <div class="prix-label">Inscription au Bal Chic</div>
           <div class="prix-montant">5,00 €</div>
           <div class="prix-sub">Paiement sécurisé Helloasso · MDL Camille Sée</div>
