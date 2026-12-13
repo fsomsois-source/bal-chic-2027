@@ -1645,10 +1645,32 @@ function renderClasses(){
   });
   grid.innerHTML = html;
 }
-function selectClasse(c){
+async function selectClasse(c){
   state.classe = c;
+  // Charger les réponses pour savoir qui est déjà inscrit (payé) ou qui ne participe pas
+  await chargerReponsesPubliques();
   renderNames();
   goTo('viewNom');
+}
+
+// Charge les réponses depuis Firebase pour griser les noms déjà consommés.
+// Appelée côté élève, sans authentification admin.
+async function chargerReponsesPubliques(){
+  try{
+    const r = await fetch(DB_URL + '/reponses.json');
+    if(!r.ok) return;
+    const data = await r.json() || {};
+    const vus = new Map();
+    Object.entries(data).sort((a,b)=>(a[1].timestamp||0)-(b[1].timestamp||0)).forEach(([id,v])=>{
+      const o = Object.assign({id}, v);
+      if(!o.classe || !o.nom) return;
+      const cle = o.classe + '|' + o.nom;
+      if(!vus.has(cle)) vus.set(cle, o);
+    });
+    adminVotes = [...vus.values()];
+  }catch(e){
+    // silencieux : si la lecture échoue, on continue sans griser
+  }
 }
 
 // ============================================================
