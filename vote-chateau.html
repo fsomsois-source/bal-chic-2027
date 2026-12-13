@@ -290,10 +290,11 @@ body::after{
 
 /* === CLASSE / NAME SELECTION === */
 .step-label{
-  font-family:'Italiana',serif;
-  font-size:clamp(.85rem,1.3vw,1rem);
-  letter-spacing:.3em;
-  color:var(--or);
+  font-family:'Cormorant Garamond',serif;
+  font-weight:700;
+  font-size:1.35rem;
+  letter-spacing:.12em;
+  color:var(--or-clair);
   text-transform:uppercase;
   text-align:center;
   margin-bottom:.5rem;
@@ -633,6 +634,15 @@ body::after{
 }
 .paiement-prix-card::before{top:-6px;left:-6px;border-right:none;border-bottom:none;}
 .paiement-prix-card::after{bottom:-6px;right:-6px;border-left:none;border-top:none;}
+.fleche-bas{
+  position:absolute;top:50%;margin-top:-22px;width:30px;height:44px;
+  color:var(--or-clair);filter:drop-shadow(0 0 6px rgba(201,160,76,.7));
+  animation:descendre 1.4s ease-in-out infinite;pointer-events:none;
+}
+.fleche-bas.gauche{left:14px;}
+.fleche-bas.droite{right:14px;}
+@keyframes descendre{0%,100%{transform:translateY(-6px);}50%{transform:translateY(8px);}}
+.paiement-prix-card{padding-left:52px;padding-right:52px;}
 .prix-label{
   font-family:'Italiana',serif;
   letter-spacing:.3em;
@@ -923,6 +933,7 @@ body::after{
   border-radius:3px;
   text-align:center;
 }
+.password-box input[type=text], .password-box input[type=email]{width:100%;box-sizing:border-box;margin-bottom:.8rem;padding:.8rem;font-size:1rem;}
 .password-box input{
   width:100%;
   padding:1rem;
@@ -1231,12 +1242,13 @@ body::after{
         <div class="event-hours">19h30 à 23h00</div>
       </div>
       <p class="intro-text">
-        Bienvenue, cher invité du <span>Bal</span>.<br>
+        Bienvenue, cher(e) invité(e) du <span>Bal</span>.<br>
         Inscris-toi et choisis <span>un morceau</span> qui te fait vibrer. Il rejoindra la playlist de la soirée.<br>
-        <em style="opacity:.75">Un seul choix par élève.</em>
+        <em style="opacity:.75">Un seul choix par élève.</em><br>
+        <small style="opacity:.7">Ton nom, ta classe et tes réponses servent uniquement à organiser le bal. Seuls les organisateurs les voient. Ils seront effacés après la soirée. Contact : somsois.english@gmail.com</small>
       </p>
       <div style="text-align:center;margin-top:1rem;">
-        <button class="btn btn-primary" onclick="goTo('viewClasse')">Entrer dans le bal</button>
+        <button class="btn btn-primary" onclick="validerCode()">Entrer dans le bal</button>
       </div>
       <div class="closure-banner">
         Date limite d'inscription : <strong>mercredi 6 janvier 2027</strong>
@@ -1294,10 +1306,10 @@ body::after{
       <div class="step-title" style="margin-bottom:.4rem;">Une dernière question...</div>
       <div class="candidature-box">
         <p class="candidature-question">
-          Souhaites-tu te présenter au <strong>couronnement du Bal</strong> ?
+          Souhaites-tu te porter <span id="titreRoyal">candidat(e)</span> à l'élection <span id="titreTrone">de la <strong>reine</strong> ou du <strong>roi</strong></span> de la soirée ?
         </p>
         <p class="candidature-note">
-          Ta réponse est strictement confidentielle. Elle aidera le comité à constituer la liste des candidats.
+          Ta réponse sera strictement confidentielle.<br>Elle aidera le comité à constituer la liste des candidats.
         </p>
         <div class="cand-buttons">
           <button class="cand-btn" data-cand="oui" onclick="setCandidature('oui',this)">Oui</button>
@@ -1317,7 +1329,7 @@ body::after{
           Un de mes <strong>parents / responsables légaux</strong> est volontaire pour aider à encadrer la soirée.
         </p>
         <p class="candidature-note">
-          <strong>10 places disponibles au total</strong> parmi l'ensemble des élèves. L'organisation reviendra vers les volontaires pour confirmer. Si tu cliques "oui", nous te recontacterons avec les détails pratiques.
+          <strong>10 parents nécessaires au total</strong> parmi l'ensemble des élèves. L'organisation reviendra vers les volontaires pour confirmer. Si tu cliques "oui", nous te recontacterons avec les détails pratiques.
         </p>
         <div class="cand-buttons">
           <button class="cand-btn" data-chap="oui" onclick="setChaperon('oui',this)">Oui, volontaire</button>
@@ -1343,6 +1355,8 @@ body::after{
         </div>
 
         <div class="paiement-prix-card">
+          <svg class="fleche-bas gauche" viewBox="0 0 30 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3v26M5 22l10 12 10-12M11 40h8"/></svg>
+          <svg class="fleche-bas droite" viewBox="0 0 30 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3v26M5 22l10 12 10-12M11 40h8"/></svg>
           <div class="prix-label">Inscription au Bal Chic</div>
           <div class="prix-montant">5,00 €</div>
           <div class="prix-sub">Paiement sécurisé Helloasso · MDL Camille Sée</div>
@@ -1368,24 +1382,17 @@ body::after{
           <button class="btn btn-primary btn-pulse" onclick="lancerPaiement()">💳 Payer 5,00 € et m'inscrire</button>
         </div>
 
-        <div class="paiement-demo" id="paiementDemo">
-          <div class="demo-label">⚙ Mode démo</div>
-          <div class="demo-actions">
-            <button onclick="simulerPaiement('ok')">Simuler paiement réussi</button>
-            <button onclick="simulerPaiement('ko')">Simuler paiement échoué</button>
-          </div>
         </div>
-      </div>
     </div>
 
     <!-- VUE 7 : ATTENTE CONFIRMATION -->
     <div class="view" id="viewAttente">
       <div style="text-align:center;padding:3rem 1rem;max-width:620px;margin:0 auto;">
-        <div class="loader-golden"></div>
         <h1 class="titre-or" style="font-size:clamp(1.5rem,2.8vw,2rem);margin-top:2rem;">Inscription enregistrée</h1>
         <p class="merci-text">
-          Ton règlement a bien été initié sur Helloasso.<br>
-          Tu dois avoir reçu un <strong>mail de confirmation</strong> de leur part.
+          Il te reste à payer les 5 € sur Helloasso.<br>
+          Tu recevras ensuite un <strong>mail de confirmation</strong> de leur part.<br><br>
+          <a class="btn btn-primary" id="lienPaiement">Payer 5,00 € sur Helloasso</a>
         </p>
         <div class="paiement-notes" style="margin-top:2rem;">
           <div class="paiement-note">
@@ -1444,6 +1451,7 @@ body::after{
       <div class="password-box">
         <h1 class="admin-title">Espace administrateur</h1>
         <div class="admin-subtitle">Accès réservé</div>
+        <input type="email" id="adminEmail" placeholder="Adresse mail" autocomplete="username">
         <input type="password" id="adminPassword" placeholder="Mot de passe" autocomplete="off">
         <button class="btn btn-primary" onclick="checkAdminPassword()" style="width:100%;">Entrer</button>
         <div class="pwd-error" id="pwdError">Mot de passe incorrect</div>
@@ -1501,7 +1509,7 @@ body::after{
       </div>
 
       <div class="admin-actions">
-        <button class="danger" onclick="resetDemo()">Reset démo</button>
+        
         <button onclick="closeAdmin()">Fermer</button>
       </div>
     </div>
@@ -1516,347 +1524,26 @@ body::after{
 
 <script>
 // ============================================================
-// DONNÉES : 5 Premières + 5 Terminales, noms fictifs
+// DONNÉES : 5 Premières + 5 Terminales, sans aucun nom d'élève
 // ============================================================
 const CLASSES_PREM = ['1ère 1','1ère 2','1ère 3','1ère 4','1ère 5'];
 const CLASSES_TLE = ['Tle 1','Tle 2','Tle 3','Tle 4','Tle 5'];
 
-const ELEVES = {
-  '1ère 1': ['Zélie ADAMKIEWICZ','Léandra ASTA','Flora BACHALARD','Camille BORGEL','Lucile BOSSENO--TRAN VAN HUU','Marie BOUTILLIER','Elea CARRIERE','Noé COLIN-GUIFFORD','Sacha D\'ARMAGNAC DE CASTANET','Adam DINIA','Lyad DRAVIGNY--IBENGÉ','Camille EWOUDOU MILLA','Gabriel FAIVRE','Abderrahmen FRAY','Alice HAVERLANDT','Federico IMPALA','Deepmallesh KASIVISVANATHAN','Romane LAGUËS--LABEY','Marius LEFRANC','Louise LUGNE','Sara MANCANIELLO','Bartolomeo MANNELLA FABRE','Naël MARIE','Marceau MICHELET','Khensani MOYART','Alya NEMER','Mathis REBIERE NICOLAS','Romain RIVIERE','Nina SAGAN','Mathis SOUDRY--HANG HU','Enea SPOSIMO','Ousmane TRAORE GNABELÉ','Lilian Paul Armand TÉNÈZE'],
-  '1ère 2': ['Paul ABERGEL','Pandora BAGOT- MAMOU FERREIRA VALENTE','Lyse BALENGHIEN','Bianca Maria BARILARI','Marc DE TALANCE DE LA BARRE','Alexandre DUPONT','Divyana EBERT','Tristan EGNART','Chiara FARANO','Adrien HESPEL','Pearl LANG-BRIAND','Margot LEANDRI','Sasha LEROY-NADON','Ysé MAIGNE DOREMUS','Anjali MARIADASSOU','Jean - Vianney MOTTE','Chiara NOBILE','Massimiliano PHILLIPS','Arlette PLOWRIGHT','Gabrielle PROKOPIEVA','Mina RAMBAUD','Isabelle SAAB','Katelyn Marine STAINES','Louis TROMPARENT','Teo VICTOIR','Milo WATERFALL'],
-  '1ère 3': ['Homayoun ADLE','Aïcha AIDARA','Waraba BAMBA','Tom BARRES','Michelle BAYA','Amine BENBADRA','Maimouna BOUNE','Ilyes BOUZKRI DUFRENE','Adam CHEMANI','Maria Victoria CIOTTI','Ariel CORPET','Matéo DA CUNHA PIRES','Clemence DE ASSIS','Moussa DIARRASSOUBA','Sandra DJUENDJI TCHOUPE','Aurélien DURIER','Lila EL HASSANI','Abdelrahman ELNAGAR','Jim FAIRAND','Roméo GALLO MENDES','Chiara GOUTTEFARDE','Paola GUIPAUD','Stella KITO--JOLY DE SAILLY DE NAYS CANDAU','Paul MARTIN','Lucas MATTLER','Athéna MEDKOUR','Abdoul-Ghaffar OUSSEINE','Yelyzaveta PASTERNAK','Jules POURCEL-TEZKRATT','Solal RODRIGUEZ','Fode SAKHO','Emma SCHILLINGER','Rémi VINCENT','Mélissa VLADIANU','Olivia ZWIRN'],
-  '1ère 4': ['Mariam ABOU ROBA','Melville ARTUS','Djenebou BARRY','Isaure CABAJ','Julie CHARTIER KONDRAT','Menna DIGHAM','Gérard EMERZONA','Mariama FOFANA','Mangoua Mohamed FONGBE','Angela GUARACHI-CASTRO','Saki KOMO','Lucas LAVALETTE','Lucas LI','Simon LLACA','Raphaël LUTGÉ','Juliaen MARIANO','Maya OULD HOCINE','Kéïlys PROCOLAM','Eva ROSATO','Angela ROY','Gabriel RUDOWSKI','Adja SAMATE','Wira SAÏFI','Tom SOUYRI','Anna TARANTOLA','Arthur VILAR GALHOS--LAGARDE','Théodore WANG'],
-  '1ère 5': ['Asmin ARIKAN','Amina BENAHMED','Maya CHARTIER KONDRAT','Daniel COLLA','Noémie CORREIA','Barsha-Candé DIABIRA','Diankiné DIARRA','Isabelle DIKUIZA FLORIBERTO','Serena EKUNDAYO--OLUSEYI','Ouadîe EN-NEHLY','Margot FANJAUD SEGUIER','Noémie GONZALEZ DIAZ','Yasmine HAMOU','Ghassen HAMROUNI','Sarah HANNACHI--FONSECA DOS REIS','Djad JEDIDI','Sujika JIMBROWN','Penda KANE','Pretioh KONE','Noëm LAROUME','Clarice LE DIAGON--GONÇALVES','Jessica MBUYI MUJINGA','Younes MOHAMED ALI','Timéo NIANG','Tessnim OUERCHEFANI','Nahel OUERHANI','Jules PAILLÉ','Aiden PEULLEMEULLE','Louis POUPART-PIQUOT','Chloé RAYE','Inès SAYAH','Rayan SNOUSSI','Felix TASTET','Lara TROUVAIN','Hao WU'],
-  'Tle 1': ['Rose ARAUD','Kélis ASSEMBE NDOUM','Camille BARRAUD DE LAGERIE','Julie BOST','Mahel BOUMAZA','Emile CHAVANEL','Hortense DESBARD','Camille ECHILLEY','Marie FUSCO--BLANC','Bastien GERARD','Théo GOMES PANTO','Apolline GRIPPI','Anna JEMUOVIC','Naëlle LEFEBVRE','Noémie LESCAUDRON','Victor LEZINSKA','Pietro MARTINS-CAMPINA','Maëlline MEGEVAND','Yasmine MESLEM','Julien NAU','Tuan NGUYEN-FRISON','Inès ORDONEZ','Pol PADELLEC','Titouan SALOMON -RAMIALISON','Salomé VAIS--URVIEZ','Ella VALAIS'],
-  'Tle 2': ['Benjamin ABRAMSON','Sofia Penelope ANAYA WEBB','Faustine AYRAL','Skye BALDWIN','Tess BARR','Victor BESSON','Roxane BRIN','Caroline DAVIES','Anouk DERINE','Marine DIEP','Leila DORRER','Mayane ELBAZ','Liloia FAGES','Luna FAURE','Timothée FAURE','Colin FAVRE','Kalon GALLARDA','Antonin GAUSSENT','Kadin HABIB','Aziyadée IRVINE','Sarah IZEM','Oscar JETTOT','Zabel KOUYOUMDJIAN','Maya LADD','Hannah MELE','Solène MERER','Elena MORROW','Lorenzo MORROW','May Iris NGUYEN VILAGINES','Annabelle SCHIFF','Neïla SCHMUTZ OUMATA','Bérénice SOMMAIRE','Nathalie VEILLET','Noam VERKINDEREN BYDLOWSKI','Dorelia WESTLEY--DUPONT','Roan WHITE'],
-  'Tle 3': ['Amir Mohammad AKBARY','Massensen AMEUR','Yanis AOUANOUK','Niya BANNENBERG','Pierre BELLARD','Elise BENSAID','Yoel BENSIMON','Daria BORYSOVA','Ciana CHAMPOMIER','Hugo CHOJNOWSKI','Chiara COLOMBANI','Victoria CUNAT','Claire DAGOT','Mata\'i Tamaura DASTE','Clara DE SOUSA PATZAK','Sidi DIARRA','Asmaa EL HAOUARI','Rafael FEIJO BITTENCOURT--FOUGEDOIRE','Ambre FOUCHER','Adam-Onil GASMILI','Elias GHOZAEL','Mika GUENOUN','Lana GUILLOT','- GUSTAVE Luca FORTE','Zina JENDOUBI','Amy MEITE','Basile MORINEAU','Ange- Krystal NJIKAM','Jasmine PEQUIGNOT','Sarah REBAA','Gonzague SCHMERBER','Andres SILVA GARCIA','Alona TELLECHEA','Thy Sok Kong TRAN','Anaëlle VERDAN'],
-  'Tle 4': ['Eddy ABDENNADHER','Nausicaa ALEONARD','Ayoub AMMAR','Lamisse ASHOUR','Ambroise AUPETIT','Robert BANNENBERG','Adam BARRY','Divine BAYAKA LITUMBA','Kamel BENMOKHTAR','Sirine BENTOUATI','Alix BOUSSET','Lô BROCHARD','Léo CHEVALIER','Salma DAOUD','Ava DE MAGALHAES','Justine DESROUSSEAUX','Maimouna DIAME CISSE','Valentine EVENO--MAUGER','Sara FILIPOVIC','Lou GABORIAU MARFISI','Lucie GLEVAREC','Alexis GUYETANT-GOUTORBE','Amira HADJ LARBI','Noé KHITER--RHODE','Gabrielle KIAMENGA MBIANDA','Délicia KIZAZA NSAMBU-MUZU','Sami LAVERGNE','Nabitou MEITE','Kurt PENA','Soren RIEHL','Zoé SURDEL','Charles THÉZÉ','Léonie TONNET','Romane TRAJBER'],
-  'Tle 5': ['Eliott ALLAIN','Mohamed ALY','Emilie ANDRÉ','Léonard APPADOO','Aicha BENNANI','Camil BENNIS','Lola BENOIST','Théodore BERTHAUT','Lou BOUKRIS','Marine BOUVIER','Violette BRION','Victoire CHEBANCE','Thomas CHRISTOL','Léopold COMTE--LEBRET','Anna DOCZEKALSKI','Ladji GAILLAC','Charbel HACHEM','Chloé HEISSER','Elisa HILBRUNNER--DA CRUZ','Sirine HITANA','Clara HUGUET','Auguste L\'HOSPITAL','Mathieu LE SCORNET','Thelma MARTIN','Flavio MECOZZI','Soufiane MEZEGHRANE','Thella MOEQRIE','Kassandra PALAZON VERDU','Eva PYLONITIS','Magnagalé SANOGO','Nabil SEBBARI','Dana SYLLA','Aishwarya THEVARAJAH','Maxime VIDEUX--BIEDERMANN'],
-};
 
-const GENRE = {
-  'Zélie ADAMKIEWICZ':'f',
-  'Léandra ASTA':'f',
-  'Flora BACHALARD':'f',
-  'Camille BORGEL':'f',
-  'Lucile BOSSENO--TRAN VAN HUU':'f',
-  'Marie BOUTILLIER':'f',
-  'Elea CARRIERE':'f',
-  'Noé COLIN-GUIFFORD':'h',
-  'Sacha D\'ARMAGNAC DE CASTANET':'h',
-  'Adam DINIA':'h',
-  'Lyad DRAVIGNY--IBENGÉ':'h',
-  'Camille EWOUDOU MILLA':'f',
-  'Gabriel FAIVRE':'h',
-  'Abderrahmen FRAY':'h',
-  'Alice HAVERLANDT':'f',
-  'Federico IMPALA':'h',
-  'Deepmallesh KASIVISVANATHAN':'h',
-  'Romane LAGUËS--LABEY':'f',
-  'Marius LEFRANC':'h',
-  'Louise LUGNE':'f',
-  'Sara MANCANIELLO':'f',
-  'Bartolomeo MANNELLA FABRE':'h',
-  'Naël MARIE':'h',
-  'Marceau MICHELET':'h',
-  'Khensani MOYART':'f',
-  'Alya NEMER':'f',
-  'Mathis REBIERE NICOLAS':'h',
-  'Romain RIVIERE':'h',
-  'Nina SAGAN':'f',
-  'Mathis SOUDRY--HANG HU':'h',
-  'Enea SPOSIMO':'h',
-  'Lilian Paul Armand TÉNÈZE':'h',
-  'Ousmane TRAORE GNABELÉ':'h',
-  'Paul ABERGEL':'h',
-  'Pandora BAGOT- MAMOU FERREIRA VALENTE':'f',
-  'Lyse BALENGHIEN':'f',
-  'Bianca Maria BARILARI':'f',
-  'Marc DE TALANCE DE LA BARRE':'h',
-  'Alexandre DUPONT':'h',
-  'Divyana EBERT':'f',
-  'Tristan EGNART':'h',
-  'Chiara FARANO':'f',
-  'Adrien HESPEL':'h',
-  'Pearl LANG-BRIAND':'f',
-  'Margot LEANDRI':'f',
-  'Sasha LEROY-NADON':'f',
-  'Ysé MAIGNE DOREMUS':'f',
-  'Anjali MARIADASSOU':'f',
-  'Jean - Vianney MOTTE':'h',
-  'Chiara NOBILE':'f',
-  'Massimiliano PHILLIPS':'h',
-  'Arlette PLOWRIGHT':'f',
-  'Gabrielle PROKOPIEVA':'f',
-  'Mina RAMBAUD':'f',
-  'Isabelle SAAB':'f',
-  'Katelyn Marine STAINES':'f',
-  'Louis TROMPARENT':'h',
-  'Teo VICTOIR':'h',
-  'Milo WATERFALL':'h',
-  'Homayoun ADLE':'h',
-  'Aïcha AIDARA':'f',
-  'Waraba BAMBA':'f',
-  'Tom BARRES':'h',
-  'Michelle BAYA':'f',
-  'Amine BENBADRA':'h',
-  'Maimouna BOUNE':'f',
-  'Ilyes BOUZKRI DUFRENE':'h',
-  'Adam CHEMANI':'h',
-  'Maria Victoria CIOTTI':'f',
-  'Ariel CORPET':'h',
-  'Matéo DA CUNHA PIRES':'h',
-  'Clemence DE ASSIS':'f',
-  'Moussa DIARRASSOUBA':'h',
-  'Sandra DJUENDJI TCHOUPE':'f',
-  'Aurélien DURIER':'h',
-  'Lila EL HASSANI':'f',
-  'Abdelrahman ELNAGAR':'h',
-  'Jim FAIRAND':'h',
-  'Roméo GALLO MENDES':'h',
-  'Chiara GOUTTEFARDE':'f',
-  'Paola GUIPAUD':'f',
-  'Stella KITO--JOLY DE SAILLY DE NAYS CANDAU':'f',
-  'Paul MARTIN':'h',
-  'Lucas MATTLER':'h',
-  'Athéna MEDKOUR':'f',
-  'Abdoul-Ghaffar OUSSEINE':'h',
-  'Yelyzaveta PASTERNAK':'f',
-  'Jules POURCEL-TEZKRATT':'h',
-  'Solal RODRIGUEZ':'h',
-  'Fode SAKHO':'h',
-  'Emma SCHILLINGER':'f',
-  'Rémi VINCENT':'h',
-  'Mélissa VLADIANU':'f',
-  'Olivia ZWIRN':'f',
-  'Mariam ABOU ROBA':'f',
-  'Melville ARTUS':'h',
-  'Djenebou BARRY':'f',
-  'Isaure CABAJ':'f',
-  'Julie CHARTIER KONDRAT':'f',
-  'Menna DIGHAM':'f',
-  'Gérard EMERZONA':'h',
-  'Mariama FOFANA':'f',
-  'Mangoua Mohamed FONGBE':'h',
-  'Angela GUARACHI-CASTRO':'f',
-  'Saki KOMO':'f',
-  'Lucas LAVALETTE':'h',
-  'Lucas LI':'h',
-  'Simon LLACA':'h',
-  'Raphaël LUTGÉ':'h',
-  'Juliaen MARIANO':'f',
-  'Maya OULD HOCINE':'f',
-  'Kéïlys PROCOLAM':'f',
-  'Eva ROSATO':'f',
-  'Angela ROY':'f',
-  'Gabriel RUDOWSKI':'h',
-  'Wira SAÏFI':'f',
-  'Adja SAMATE':'f',
-  'Tom SOUYRI':'h',
-  'Anna TARANTOLA':'f',
-  'Arthur VILAR GALHOS--LAGARDE':'h',
-  'Théodore WANG':'h',
-  'Asmin ARIKAN':'f',
-  'Amina BENAHMED':'f',
-  'Maya CHARTIER KONDRAT':'f',
-  'Daniel COLLA':'h',
-  'Noémie CORREIA':'f',
-  'Barsha-Candé DIABIRA':'f',
-  'Diankiné DIARRA':'h',
-  'Isabelle DIKUIZA FLORIBERTO':'f',
-  'Serena EKUNDAYO--OLUSEYI':'f',
-  'Ouadîe EN-NEHLY':'h',
-  'Margot FANJAUD SEGUIER':'f',
-  'Noémie GONZALEZ DIAZ':'f',
-  'Yasmine HAMOU':'f',
-  'Ghassen HAMROUNI':'h',
-  'Sarah HANNACHI--FONSECA DOS REIS':'f',
-  'Djad JEDIDI':'h',
-  'Sujika JIMBROWN':'f',
-  'Penda KANE':'f',
-  'Pretioh KONE':'f',
-  'Noëm LAROUME':'h',
-  'Clarice LE DIAGON--GONÇALVES':'f',
-  'Jessica MBUYI MUJINGA':'f',
-  'Younes MOHAMED ALI':'h',
-  'Timéo NIANG':'h',
-  'Tessnim OUERCHEFANI':'f',
-  'Nahel OUERHANI':'h',
-  'Jules PAILLÉ':'h',
-  'Aiden PEULLEMEULLE':'h',
-  'Louis POUPART-PIQUOT':'h',
-  'Chloé RAYE':'f',
-  'Inès SAYAH':'f',
-  'Rayan SNOUSSI':'h',
-  'Felix TASTET':'h',
-  'Lara TROUVAIN':'f',
-  'Hao WU':'h',
-  'Rose ARAUD':'f',
-  'Kélis ASSEMBE NDOUM':'f',
-  'Camille BARRAUD DE LAGERIE':'h',
-  'Julie BOST':'f',
-  'Mahel BOUMAZA':'h',
-  'Emile CHAVANEL':'h',
-  'Hortense DESBARD':'f',
-  'Camille ECHILLEY':'f',
-  'Marie FUSCO--BLANC':'f',
-  'Bastien GERARD':'h',
-  'Théo GOMES PANTO':'h',
-  'Apolline GRIPPI':'f',
-  'Anna JEMUOVIC':'f',
-  'Naëlle LEFEBVRE':'f',
-  'Noémie LESCAUDRON':'f',
-  'Victor LEZINSKA':'h',
-  'Pietro MARTINS-CAMPINA':'h',
-  'Maëlline MEGEVAND':'f',
-  'Yasmine MESLEM':'f',
-  'Julien NAU':'h',
-  'Tuan NGUYEN-FRISON':'h',
-  'Inès ORDONEZ':'f',
-  'Pol PADELLEC':'h',
-  'Titouan SALOMON -RAMIALISON':'h',
-  'Salomé VAIS--URVIEZ':'f',
-  'Ella VALAIS':'f',
-  'Benjamin ABRAMSON':'h',
-  'Sofia Penelope ANAYA WEBB':'f',
-  'Faustine AYRAL':'f',
-  'Skye BALDWIN':'f',
-  'Tess BARR':'f',
-  'Victor BESSON':'h',
-  'Roxane BRIN':'f',
-  'Caroline DAVIES':'f',
-  'Anouk DERINE':'f',
-  'Marine DIEP':'f',
-  'Leila DORRER':'f',
-  'Mayane ELBAZ':'f',
-  'Liloia FAGES':'f',
-  'Luna FAURE':'f',
-  'Timothée FAURE':'h',
-  'Colin FAVRE':'h',
-  'Kalon GALLARDA':'h',
-  'Antonin GAUSSENT':'h',
-  'Kadin HABIB':'h',
-  'Aziyadée IRVINE':'f',
-  'Sarah IZEM':'f',
-  'Oscar JETTOT':'h',
-  'Zabel KOUYOUMDJIAN':'f',
-  'Maya LADD':'f',
-  'Hannah MELE':'f',
-  'Solène MERER':'f',
-  'Elena MORROW':'f',
-  'Lorenzo MORROW':'h',
-  'May Iris NGUYEN VILAGINES':'f',
-  'Annabelle SCHIFF':'f',
-  'Neïla SCHMUTZ OUMATA':'f',
-  'Bérénice SOMMAIRE':'f',
-  'Nathalie VEILLET':'f',
-  'Noam VERKINDEREN BYDLOWSKI':'h',
-  'Dorelia WESTLEY--DUPONT':'f',
-  'Roan WHITE':'h',
-  'Amir Mohammad AKBARY':'h',
-  'Massensen AMEUR':'h',
-  'Yanis AOUANOUK':'h',
-  'Niya BANNENBERG':'f',
-  'Pierre BELLARD':'h',
-  'Elise BENSAID':'f',
-  'Yoel BENSIMON':'h',
-  'Daria BORYSOVA':'f',
-  'Ciana CHAMPOMIER':'f',
-  'Hugo CHOJNOWSKI':'h',
-  'Chiara COLOMBANI':'f',
-  'Victoria CUNAT':'f',
-  'Claire DAGOT':'f',
-  'Mata\'i Tamaura DASTE':'h',
-  'Clara DE SOUSA PATZAK':'f',
-  'Sidi DIARRA':'h',
-  'Asmaa EL HAOUARI':'f',
-  'Rafael FEIJO BITTENCOURT--FOUGEDOIRE':'h',
-  '- GUSTAVE Luca FORTE':'h',
-  'Ambre FOUCHER':'f',
-  'Adam-Onil GASMILI':'h',
-  'Elias GHOZAEL':'h',
-  'Mika GUENOUN':'h',
-  'Lana GUILLOT':'f',
-  'Zina JENDOUBI':'f',
-  'Amy MEITE':'f',
-  'Basile MORINEAU':'h',
-  'Ange- Krystal NJIKAM':'f',
-  'Jasmine PEQUIGNOT':'f',
-  'Sarah REBAA':'f',
-  'Gonzague SCHMERBER':'h',
-  'Andres SILVA GARCIA':'h',
-  'Alona TELLECHEA':'f',
-  'Thy Sok Kong TRAN':'h',
-  'Anaëlle VERDAN':'f',
-  'Eddy ABDENNADHER':'h',
-  'Nausicaa ALEONARD':'f',
-  'Ayoub AMMAR':'h',
-  'Lamisse ASHOUR':'f',
-  'Ambroise AUPETIT':'h',
-  'Robert BANNENBERG':'h',
-  'Adam BARRY':'h',
-  'Divine BAYAKA LITUMBA':'f',
-  'Kamel BENMOKHTAR':'h',
-  'Sirine BENTOUATI':'f',
-  'Alix BOUSSET':'f',
-  'Lô BROCHARD':'h',
-  'Léo CHEVALIER':'h',
-  'Salma DAOUD':'f',
-  'Ava DE MAGALHAES':'f',
-  'Justine DESROUSSEAUX':'f',
-  'Maimouna DIAME CISSE':'f',
-  'Valentine EVENO--MAUGER':'f',
-  'Sara FILIPOVIC':'f',
-  'Lou GABORIAU MARFISI':'f',
-  'Lucie GLEVAREC':'f',
-  'Alexis GUYETANT-GOUTORBE':'h',
-  'Amira HADJ LARBI':'f',
-  'Noé KHITER--RHODE':'h',
-  'Gabrielle KIAMENGA MBIANDA':'f',
-  'Délicia KIZAZA NSAMBU-MUZU':'f',
-  'Sami LAVERGNE':'h',
-  'Nabitou MEITE':'f',
-  'Kurt PENA':'h',
-  'Soren RIEHL':'h',
-  'Zoé SURDEL':'f',
-  'Charles THÉZÉ':'h',
-  'Léonie TONNET':'f',
-  'Romane TRAJBER':'f',
-  'Eliott ALLAIN':'h',
-  'Mohamed ALY':'h',
-  'Emilie ANDRÉ':'f',
-  'Léonard APPADOO':'h',
-  'Aicha BENNANI':'f',
-  'Camil BENNIS':'h',
-  'Lola BENOIST':'f',
-  'Théodore BERTHAUT':'h',
-  'Lou BOUKRIS':'f',
-  'Marine BOUVIER':'f',
-  'Violette BRION':'f',
-  'Victoire CHEBANCE':'f',
-  'Thomas CHRISTOL':'h',
-  'Léopold COMTE--LEBRET':'h',
-  'Anna DOCZEKALSKI':'f',
-  'Ladji GAILLAC':'h',
-  'Charbel HACHEM':'h',
-  'Chloé HEISSER':'f',
-  'Elisa HILBRUNNER--DA CRUZ':'f',
-  'Sirine HITANA':'f',
-  'Clara HUGUET':'f',
-  'Auguste L\'HOSPITAL':'h',
-  'Mathieu LE SCORNET':'h',
-  'Thelma MARTIN':'f',
-  'Flavio MECOZZI':'h',
-  'Soufiane MEZEGHRANE':'h',
-  'Thella MOEQRIE':'f',
-  'Kassandra PALAZON VERDU':'f',
-  'Eva PYLONITIS':'f',
-  'Magnagalé SANOGO':'f',
-  'Nabil SEBBARI':'h',
-  'Dana SYLLA':'f',
-  'Aishwarya THEVARAJAH':'f',
-  'Maxime VIDEUX--BIEDERMANN':'h',
-};
+const ELEVES = {};
+const GENRE = {};
+
+// À COMPLÉTER (valeurs publiques, visibles dans toute appli Firebase)
+const DB_URL  = 'https://bal-du-lycee-2027-default-rtdb.europe-west1.firebasedatabase.app';
+const API_KEY = 'AIzaSyBkpQJuk3UsuKQiqwrgob3gGB_UUxyjm74';
+const ADMIN_EMAIL = 'somsois.english@gmail.com';
+
+function chargerListes(l){
+  Object.entries(l || {}).forEach(([classe, eleves])=>{
+    ELEVES[classe] = eleves.map(e=>e[0]);
+    eleves.forEach(e=>{ if(e[1]) GENRE[e[0]] = e[1]; });
+  });
+}
 
 function getGenre(nom){
   return GENRE[nom] || null; // null si inconnu
@@ -1876,21 +1563,24 @@ let state = {
 };
 
 const STORAGE_VOTES = 'balchateau2027_votes';
-// Hash SHA-256 avec salt du mot de passe admin (le mot de passe lui-même n'apparaît pas dans le code)
-const ADMIN_PWD_HASH = '2f1b172b7cada638946400e58c5695bef913e0480ec1df9e666292e38f22c19c';
-const ADMIN_PWD_SALT = 'mdl-cs-salt-v1|';
+let adminVotes = [];
+let adminToken = null;
+let doublons = [];
+function getVotes(){ return adminVotes; }
 
-async function hashPwd(pwd){
-  const data = new TextEncoder().encode(ADMIN_PWD_SALT + pwd);
-  const buf = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+let envoiEnCours = false;
+async function envoyer(entry){
+  if(envoiEnCours) return false;
+  envoiEnCours = true;
+  try{
+    const r = await fetch(DB_URL + '/reponses.json', {method:'POST', body:JSON.stringify(entry)});
+    if(!r.ok) throw new Error(r.status);
+    return true;
+  }catch(e){
+    alert("Ta réponse n'a PAS été enregistrée. Vérifie ta connexion et réessaie. Si ça persiste : " + ADMIN_EMAIL);
+    return false;
+  }finally{ envoiEnCours = false; }
 }
-
-function getVotes(){
-  try{ return JSON.parse(localStorage.getItem(STORAGE_VOTES)) || []; }
-  catch(e){ return []; }
-}
-function setVotes(v){ localStorage.setItem(STORAGE_VOTES, JSON.stringify(v)); }
 
 // ============================================================
 // NAVIGATION
@@ -1909,6 +1599,11 @@ function stopPreview(){
 }
 
 function goTo(viewId, noHistory){
+  if(viewId === 'viewCandidature'){
+    const g = GENRE[state.nom];
+    document.getElementById('titreRoyal').textContent = g === 'f' ? 'candidate' : g === 'h' ? 'candidat' : 'candidat(e)';
+    if(g) document.getElementById('titreTrone').innerHTML = g === 'f' ? 'de la <strong>reine</strong>' : 'du <strong>roi</strong>';
+  }
   // Stopper toujours la preview audio quand on change de vue
   stopPreview();
   if(!noHistory){
@@ -1975,6 +1670,20 @@ function renderNames(){
     return `<button class="${cls}" onclick="selectNom('${n.replace(/'/g,"\\'")}')">${n}</button>`;
   }).join('');
 }
+function propre(x){
+  return String(x == null ? '' : x).replace(/[<>"`\\]/g,'').replace(/&/g,'et').trim();
+}
+async function validerCode(){
+  const code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!code){ alert('Ouvre le lien complet envoyé par le lycée.'); return; }
+  try{
+    const r = await fetch(DB_URL + '/listes/' + code + '.json');
+    const l = r.ok ? await r.json() : null;
+    if(!l){ alert('Lien incorrect. Ouvre le lien envoyé par le lycée.'); return; }
+    chargerListes(l);
+    goTo('viewClasse');
+  }catch(e){ alert('Connexion impossible. Réessaie.'); }
+}
 function selectNom(n){
   state.nom = n;
   document.getElementById('currentNomLabelPart').textContent = n + ' · ' + state.classe;
@@ -1998,42 +1707,20 @@ function choisirParticipation(val){
   }
 }
 
-function enregistrerNonParticipant(){
-  const votes = getVotes();
-  const idx = votes.findIndex(v=>v.classe === state.classe && v.nom === state.nom);
-  const entry = {
-    classe: state.classe,
-    nom: state.nom,
-    participation: 'non',
-    trackId: null,
-    title: null,
-    artist: null,
-    cover: null,
-    preview: null,
-    candidature: null,
-    chaperon: null,
-    statut_paiement: 'non_applicable',
-    montant: 0,
-    timestamp: Date.now()
-  };
-  if(idx >= 0) votes[idx] = entry;
-  else votes.push(entry);
-  setVotes(votes);
+async function enregistrerNonParticipant(){
+  const ok = await envoyer({
+    classe: state.classe, nom: state.nom,
+    participation: 'non', statut_paiement: 'non_applicable', montant: 0, timestamp: {'.sv':'timestamp'}
+  });
+  if(!ok) return;
   renderMerciNonParticipant();
   goTo('viewMerci');
 }
 function renderMerciNonParticipant(){
-  document.getElementById('merciSelection').innerHTML = `
-    <div style="font-family:'Italiana',serif;font-size:.8rem;letter-spacing:.3em;color:var(--or);text-transform:uppercase;margin-bottom:.5rem;">Participation</div>
-    <div style="font-family:'Cinzel Decorative',serif;font-weight:700;color:var(--ivoire);font-size:1.1rem;margin-bottom:.4rem;">Tu ne participeras pas au bal</div>
-    <div style="color:var(--or-clair);font-style:italic;">Ta réponse a bien été transmise aux organisateurs.</div>
-    <div style="margin-top:1.5rem;">
-      <button class="btn" onclick="resetState();goTo('viewIntro',true);">Nouvelle simulation</button>
-    </div>
-  `;
-  // Personnaliser le texte principal
-  const merciText = document.querySelector('.merci-text');
-  if(merciText) merciText.innerHTML = 'Merci de nous avoir prévenus.<br>À une prochaine occasion !';
+  document.querySelector('#viewMerci .merci-title').textContent = 'Réponse enregistrée';
+  document.querySelector('#viewMerci .merci-text').innerHTML = 'Merci de nous avoir prévenus.<br>À une prochaine occasion !';
+  document.getElementById('merciSelection').innerHTML =
+    '<div style="margin-top:1.5rem;"><button class="btn" onclick="location.reload()">Retour à l\'accueil</button></div>';
 }
 
 // ============================================================
@@ -2193,89 +1880,39 @@ function allerAuPaiement(){
   document.getElementById('recapNom').textContent = state.nom;
   document.getElementById('recapTitre').textContent = state.selected.title +
     ' · ' + (state.selected.artist ? state.selected.artist.name : '');
-  // Masquer le mode démo si l'URL Helloasso est configurée
-  const demo = document.getElementById('paiementDemo');
-  if(demo) demo.style.display = HELLOASSO_URL ? 'none' : 'block';
   goTo('viewPaiement');
 }
 
-function lancerPaiement(){
-  if(!HELLOASSO_URL){
-    // Pas encore d'URL Helloasso : on affiche un message et on invite à utiliser le mode démo
-    alert("La billetterie Helloasso n'est pas encore configurée.\n\nUtilise les boutons du mode démo ci-dessous pour tester le parcours.");
-    return;
+async function lancerPaiement(){
+  if(await stockerInscription('en_attente')){
+    goTo('viewAttente', true);
+    window.location.href = HELLOASSO_URL;
   }
-  // En vrai : stocker l'inscription "en attente" + ouvrir Helloasso dans un nouvel onglet
-  stockerInscription('en_attente');
-  goTo('viewAttente');
-  window.open(HELLOASSO_URL, '_blank');
-  // En production : on attend la notification backend qui met à jour le statut
 }
 
-function simulerPaiement(result){
-  // Mode démo : simule le retour du paiement
-  goTo('viewAttente');
-  setTimeout(() => {
-    if(result === 'ok'){
-      stockerInscription('paye');
-      renderMerci();
-      goTo('viewMerci');
-    } else {
-      stockerInscription('echoue');
-      goTo('viewEchec');
-    }
-  }, 2000);
-}
 
-function stockerInscription(statut){
-  const votes = getVotes();
-  const idx = votes.findIndex(v=>v.classe === state.classe && v.nom === state.nom);
-  const entry = {
-    classe: state.classe,
-    nom: state.nom,
+async function stockerInscription(statut){
+  return envoyer({
+    classe: state.classe, nom: state.nom,
     participation: 'oui',
     trackId: state.selected.id,
     title: state.selected.title,
     artist: state.selected.artist ? state.selected.artist.name : '',
-    cover: state.selected.album ? (state.selected.album.cover_small || state.selected.album.cover) : '',
+    cover: state.selected.album ? (state.selected.album.cover_small || state.selected.album.cover || '') : '',
     preview: state.selected.preview || '',
     candidature: state.candidature,
-    chaperon: state.chaperon,  // 'oui' / 'non' : parent volontaire pour encadrer
-    statut_paiement: statut, // 'en_attente' / 'paye' / 'echoue'
-    montant: statut === 'paye' ? 5 : 0,
-    timestamp: Date.now()
-  };
-  if(idx >= 0) votes[idx] = entry;
-  else votes.push(entry);
-  setVotes(votes);
-}
-function renderMerci(){
-  const r = state.selected;
-  const merciText = document.querySelector('#viewMerci .merci-text');
-  if(merciText) merciText.innerHTML = 'Ton règlement a été reçu.<br>Ta place est réservée.<br><em>Le Bal n\'attend plus que toi.</em>';
-  document.getElementById('merciSelection').innerHTML = `
-    <div style="font-family:'Italiana',serif;font-size:.8rem;letter-spacing:.3em;color:var(--or);text-transform:uppercase;margin-bottom:.5rem;">Titre proposé</div>
-    <div style="font-family:'Cinzel Decorative',serif;font-weight:700;color:var(--ivoire);font-size:1.1rem;margin-bottom:.2rem;">${(r.title||'').replace(/</g,'&lt;')}</div>
-    <div style="color:var(--or-clair);font-style:italic;margin-bottom:1rem;">${((r.artist&&r.artist.name)||'').replace(/</g,'&lt;')}</div>
-    <div style="padding:.8rem;background:rgba(160,255,160,.08);border:1px solid rgba(160,255,160,.3);border-radius:2px;color:#a0ffa0;font-size:.95rem;">
-      ✓ Paiement validé · Inscription définitive
-    </div>
-    <div style="margin-top:.6rem;padding:.6rem;font-size:.85rem;color:var(--or-clair);opacity:.75;font-style:italic;">
-      Un reçu t'a été envoyé par email.
-    </div>
-    <div style="margin-top:1.5rem;">
-      <button class="btn" onclick="resetState();goTo('viewIntro',true);">Nouvelle simulation</button>
-    </div>
-  `;
+    chaperon: state.chaperon,
+    statut_paiement: statut, montant: 0, timestamp: {'.sv':'timestamp'}
+  });
 }
 
 function resetState(){
   state = { classe:null, nom:null, participation:null, selected:null, candidature:null, chaperon:null, historyStack:[] };
-  document.getElementById('searchInput').value = '';
-  document.getElementById('resultsBox').innerHTML = '';
-  document.getElementById('selectedBox').innerHTML = '';
+  const si = document.getElementById('searchInput'); if(si) si.value = '';
+  const rb = document.getElementById('resultsBox'); if(rb) rb.innerHTML = '';
+  const sb = document.getElementById('selectedBox'); if(sb) sb.innerHTML = '';
   document.querySelectorAll('.cand-btn').forEach(b=>b.classList.remove('selected'));
-  document.getElementById('btnValider').disabled = true;
+  const bv = document.getElementById('btnValider'); if(bv) bv.disabled = true;
   const btnValChap = document.getElementById('btnValiderChap');
   if(btnValChap) btnValChap.disabled = true;
 }
@@ -2295,15 +1932,42 @@ function closeAdmin(){
   document.getElementById('adminOverlay').classList.remove('active');
 }
 async function checkAdminPassword(){
-  const pwd = document.getElementById('adminPassword').value;
-  const hash = await hashPwd(pwd);
-  if(hash === ADMIN_PWD_HASH){
+  try{
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + API_KEY, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({email: document.getElementById('adminEmail').value.trim(), password: document.getElementById('adminPassword').value, returnSecureToken:true})
+    });
+    if(!r.ok) throw new Error('connexion ' + ((await r.json().catch(()=>({}))).error || {}).message);
+    adminToken = (await r.json()).idToken;
+    await chargerReponses();
     document.getElementById('adminLogin').style.display = 'none';
     document.getElementById('adminDashboard').style.display = 'block';
     renderDashboard();
-  } else {
+  }catch(e){
+    document.getElementById('pwdError').textContent = 'Échec : ' + e.message;
     document.getElementById('pwdError').classList.add('active');
   }
+}
+async function chargerReponses(){
+  const r = await fetch(DB_URL + '/reponses.json?auth=' + adminToken);
+  if(!r.ok) throw new Error('lecture des réponses ' + r.status);
+  const data = await r.json() || {};
+  const rl = await fetch(DB_URL + '/listes.json?auth=' + adminToken);
+  if(!rl.ok) throw new Error('lecture des listes ' + rl.status);
+  Object.values(await rl.json() || {}).forEach(chargerListes);
+  const vus = new Map();
+  doublons = [];
+  Object.entries(data).sort((a,b)=>a[1].timestamp - b[1].timestamp).forEach(([id,v])=>{
+    const o = {id};
+    Object.entries(v).forEach(([k,x])=>{ o[k] = typeof x === 'string' ? (/^https:\/\/[^\s"'<>]+$/.test(x) ? x : propre(x)) : x; });
+    o.trackId = parseInt(o.trackId,10) || null;
+    ['cover','preview'].forEach(k=>{ if(o[k] && !/^https:\/\//.test(o[k])) o[k] = ''; });
+    if(!(ELEVES[o.classe] || []).some(n => propre(n) === o.nom)) return;
+    o.nom = ELEVES[o.classe].find(n => propre(n) === o.nom);
+    const cle = o.classe + '|' + o.nom;
+    if(vus.has(cle)) doublons.push(o); else vus.set(cle, o);
+  });
+  adminVotes = [...vus.values()];
 }
 document.addEventListener('DOMContentLoaded', function(){
   document.getElementById('adminPassword').addEventListener('keypress', function(e){
@@ -2346,6 +2010,7 @@ function renderDashboard(){
     ${echoues.length > 0 ? `<div class="stat-card"><div class="stat-label" style="color:#ff9090;">Échecs paiement</div><div class="stat-value" style="color:#ff9090;">${echoues.length}</div></div>` : ''}
     <div class="stat-card"><div class="stat-label">Non participants</div><div class="stat-value" style="color:#ff9090;">${nonParticipants.length}</div></div>
     <div class="stat-card"><div class="stat-label">Titres uniques</div><div class="stat-value">${uniqueTracks}</div></div>
+    ${doublons.length > 0 ? `<div class="stat-card"><div class="stat-label">Doublons à vérifier</div><div>${doublons.map(d=>d.nom+' ('+d.classe+')').join(', ')}</div></div>` : ''}
     <div class="stat-card"><div class="stat-label">Rois candidats</div><div class="stat-value">${candRoi}</div></div>
     <div class="stat-card"><div class="stat-label">Reines candidates</div><div class="stat-value">${candReine}</div></div>
     ${candInconnu > 0 ? `<div class="stat-card" style="border-color:#ffb020;"><div class="stat-label" style="color:#ffb020;">Genre à définir</div><div class="stat-value" style="color:#ffb020;">${candInconnu}</div></div>` : ''}
@@ -2593,11 +2258,6 @@ function switchTab(name, btn){
   document.getElementById('panel' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
 }
 
-function resetDemo(){
-  if(!confirm('Effacer tous les votes de la démo ?')) return;
-  localStorage.removeItem(STORAGE_VOTES);
-  renderDashboard();
-}
 
 // ============================================================
 // IMPORT CSV HELLOASSO
@@ -2774,7 +2434,7 @@ function traiterCSVHelloasso(text, nomFichier){
   const iPrenomParticipant = trouverColonne(headers, ['prénom du participant','prenom du participant','prénom participant','prenom participant','participant prenom','participant prénom']);
   const iNomParticipant = trouverColonne(headers, ['nom du participant','nom participant','participant nom']);
   const iPrenomPayeur = trouverColonne(headers, ['prénom','prenom','firstname','first name']);
-  const iNomPayeur = trouverColonne(headers, ['nom','lastname','last name','nom de famille']);
+  const iNomPayeur = trouverColonne(headers.map(h => /pr[ée]nom|first/i.test(h) ? '' : h), ['nom','lastname','last name','nom de famille']);
   const iClasse = trouverColonne(headers, ['classe','class']);
   const iMontant = trouverColonne(headers, ['montant','amount','prix']);
   const iDate = trouverColonne(headers, ['date']);
@@ -2809,46 +2469,22 @@ function traiterCSVHelloasso(text, nomFichier){
     }
   }
 
-  // Applique les matches à localStorage (structure = array)
-  const votes = getVotes();
-  let nouveauxPayes = 0;
-  let dejaPayes = 0;
+  const maj = {};
+  let nouveauxPayes = 0, dejaPayes = 0;
   for(const m of matches){
-    const idx = votes.findIndex(v => v.classe === m.eleve.classe && v.nom === m.eleve.nom);
-    if(idx >= 0){
-      if(votes[idx].statut_paiement === 'paye'){
-        dejaPayes++;
-        continue;
-      }
-      // Mise à jour : conserve la proposition musicale et candidature
-      votes[idx].statut_paiement = 'paye';
-      votes[idx].montant = 5;
-      votes[idx].date_paiement = m.date || new Date().toISOString();
-      votes[idx].source = 'helloasso_csv';
-      nouveauxPayes++;
-    } else {
-      // Nouvelle entrée : paiement sans proposition musicale préalable
-      votes.push({
-        classe: m.eleve.classe,
-        nom: m.eleve.nom,
-        participation: 'oui',
-        trackId: null,
-        title: null,
-        artist: null,
-        cover: null,
-        preview: null,
-        candidature: null,
-        chaperon: null,
-        statut_paiement: 'paye',
-        montant: 5,
-        date_paiement: m.date || new Date().toISOString(),
-        timestamp: Date.now(),
-        source: 'helloasso_csv_nouveau'
-      });
-      nouveauxPayes++;
-    }
+    const v = getVotes().find(x => x.classe === m.eleve.classe && x.nom === m.eleve.nom);
+    if(!v){ nonMatches.push({prenom:m.prenomCSV, nom:m.nomCSV, classe:m.classeCSV}); continue; }
+    if(v.statut_paiement === 'paye'){ dejaPayes++; continue; }
+    v.statut_paiement = 'paye'; v.montant = 5;
+    maj[v.id + '/statut_paiement'] = 'paye';
+    maj[v.id + '/montant'] = 5;
+    nouveauxPayes++;
   }
-  setVotes(votes);
+  if(nouveauxPayes){
+    fetch(DB_URL + '/reponses.json?auth=' + adminToken, {method:'PATCH', body:JSON.stringify(maj)})
+      .then(r => { if(!r.ok) throw 0; })
+      .catch(() => alert("Les paiements n'ont pas été enregistrés. Reconnecte-toi et réimporte le fichier."));
+  }
 
   // Affiche le rapport
   let html = '<div class="rep-summary">';
@@ -2856,13 +2492,13 @@ function traiterCSVHelloasso(text, nomFichier){
   if(dejaPayes > 0) html += '<div>' + dejaPayes + ' déjà marquées payées (ignorées)</div>';
   if(nonMatches.length > 0) html += '<div class="rep-warn">' + nonMatches.length + ' ligne(s) sans correspondance dans la liste des élèves</div>';
   if(ignores.length > 0) html += '<div style="opacity:.75">' + ignores.length + ' ligne(s) avec statut non validé (ignorées)</div>';
-  html += '<div style="opacity:.6;margin-top:.5rem;font-size:.85rem">Fichier : ' + nomFichier + ' · ' + total + ' ligne(s) analysées</div>';
+  html += '<div style="opacity:.6;margin-top:.5rem;font-size:.85rem">Fichier : ' + propre(nomFichier) + ' · ' + total + ' ligne(s) analysées</div>';
   html += '</div>';
 
   if(nonMatches.length > 0){
     html += '<details><summary>Voir les ' + nonMatches.length + ' non reconnu(s)</summary><ul>';
     for(const nm of nonMatches){
-      html += '<li>' + (nm.prenom || '?') + ' ' + (nm.nom || '?') + ' <em>(classe : ' + (nm.classe || 'non renseignée') + ')</em></li>';
+      html += '<li>' + propre(nm.prenom || '?') + ' ' + propre(nm.nom || '?') + ' <em>(classe : ' + propre(nm.classe || 'non renseignée') + ')</em></li>';
     }
     html += '</ul><div style="font-size:.85rem;opacity:.75">Ces personnes ont payé sur Helloasso mais leur nom ne correspond à aucun élève. Vérifie l\'orthographe, ou marque-les manuellement dans l\'onglet « Par classe ».</div></details>';
   }
@@ -2878,6 +2514,7 @@ function traiterCSVHelloasso(text, nomFichier){
 // SCINTILLEMENTS
 // ============================================================
 function createSparkles(){
+  document.getElementById('lienPaiement').href = HELLOASSO_URL;
   const container = document.getElementById('sparkles');
   for(let i=0; i<12; i++){
     const s = document.createElement('div');
