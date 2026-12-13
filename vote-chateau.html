@@ -1575,12 +1575,29 @@ async function envoyer(entry){
   try{
     const r = await fetch(DB_URL + '/reponses.json', {method:'POST', body:JSON.stringify(entry)});
     if(!r.ok) throw new Error(r.status);
+    // Marquer le nom comme "consommé" pour qu'il soit grisé chez les autres élèves,
+    // uniquement si l'inscription est définitive (payée) ou si refus explicite de participer.
+    if(entry.participation === 'non' || entry.statut_paiement === 'paye'){
+      marquerConsumed(entry.classe, entry.nom);
+    }
     return true;
   }catch(e){
     alert("Ta réponse n'a PAS été enregistrée. Vérifie ta connexion et réessaie. Si ça persiste : " + ADMIN_EMAIL);
     return false;
   }finally{ envoiEnCours = false; }
 }
+
+// Marque une paire classe+nom comme "consommée" dans /consumed (lecture publique)
+function marquerConsumed(classe, nom){
+  if(!classe || !nom) return;
+  const url = DB_URL + '/consumed/' +
+    encodeURIComponent(classe) + '/' +
+    encodeURIComponent(nom) + '.json';
+  fetch(url, { method:'PUT', body:'true' }).catch(()=>{});
+}
+
+// Cache local de /consumed, rempli au moment d'entrer dans le choix de classe
+let consumedCache = {};
 
 // ============================================================
 // NAVIGATION
@@ -1647,29 +1664,21 @@ function renderClasses(){
 }
 async function selectClasse(c){
   state.classe = c;
-  // Charger les réponses pour savoir qui est déjà inscrit (payé) ou qui ne participe pas
-  await chargerReponsesPubliques();
+  // Charger la liste des noms déjà "consommés" (payés ou non-participants) pour les griser
+  await chargerConsumedPubliques();
   renderNames();
   goTo('viewNom');
 }
 
-// Charge les réponses depuis Firebase pour griser les noms déjà consommés.
-// Appelée côté élève, sans authentification admin.
-async function chargerReponsesPubliques(){
+// Lit /consumed depuis Firebase (lecture publique autorisée par les règles)
+// Structure : { "Tle 2": { "Lorenzo MORROW": true }, "1ère 1": { ... } }
+async function chargerConsumedPubliques(){
   try{
-    const r = await fetch(DB_URL + '/reponses.json');
+    const r = await fetch(DB_URL + '/consumed.json');
     if(!r.ok) return;
-    const data = await r.json() || {};
-    const vus = new Map();
-    Object.entries(data).sort((a,b)=>(a[1].timestamp||0)-(b[1].timestamp||0)).forEach(([id,v])=>{
-      const o = Object.assign({id}, v);
-      if(!o.classe || !o.nom) return;
-      const cle = o.classe + '|' + o.nom;
-      if(!vus.has(cle)) vus.set(cle, o);
-    });
-    adminVotes = [...vus.values()];
+    consumedCache = await r.json() || {};
   }catch(e){
-    // silencieux : si la lecture échoue, on continue sans griser
+    consumedCache = {};
   }
 }
 
@@ -1679,16 +1688,9 @@ async function chargerReponsesPubliques(){
 function renderNames(){
   const grid = document.getElementById('gridNames');
   document.getElementById('currentClasseLabel').textContent = 'Classe : ' + state.classe;
-  const votes = getVotes();
-  // Un nom est "consommé" (non cliquable) uniquement si :
-  //   - il a payé (inscription définitive) OU
-  //   - il a dit explicitement "je ne participe pas"
-  // Les "en_attente" et "echoue" restent cliquables pour permettre de recommencer
-  const consumed = new Set(votes
-    .filter(v => v.classe === state.classe && (v.statut_paiement === 'paye' || v.participation === 'non'))
-    .map(v => v.nom));
+  const consumedForClass = consumedCache[state.classe] || {};
   grid.innerHTML = (ELEVES[state.classe] || []).map(n=>{
-    const cls = consumed.has(n) ? 'name-btn consumed' : 'name-btn';
+    const cls = consumedForClass[n] ? 'name-btn consumed' : 'name-btn';
     return `<button class="${cls}" onclick="selectNom('${n.replace(/'/g,"\\'")}')">${n}</button>`;
   }).join('');
 }
@@ -2506,6 +2508,18 @@ function traiterCSVHelloasso(text, nomFichier){
     fetch(DB_URL + '/reponses.json?auth=' + adminToken, {method:'PATCH', body:JSON.stringify(maj)})
       .then(r => { if(!r.ok) throw 0; })
       .catch(() => alert("Les paiements n'ont pas été enregistrés. Reconnecte-toi et réimporte le fichier."));
+    // Marquer tous les élèves payés comme "consommés" (pour le grisage côté élève)
+    const consumedMaj = {};
+    for(const m of matches){
+      const v = getVotes().find(x => x.classe === m.eleve.classe && x.nom === m.eleve.nom);
+      if(v && v.statut_paiement === 'paye'){
+        consumedMaj[m.eleve.classe + '/' + m.eleve.nom] = true;
+      }
+    }
+    if(Object.keys(consumedMaj).length){
+      fetch(DB_URL + '/consumed.json?auth=' + adminToken, {method:'PATCH', body:JSON.stringify(consumedMaj)})
+        .catch(() => {});
+    }
   }
 
   // Affiche le rapport
