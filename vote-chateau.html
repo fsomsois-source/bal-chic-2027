@@ -2508,18 +2508,17 @@ function traiterCSVHelloasso(text, nomFichier){
     fetch(DB_URL + '/reponses.json?auth=' + adminToken, {method:'PATCH', body:JSON.stringify(maj)})
       .then(r => { if(!r.ok) throw 0; })
       .catch(() => alert("Les paiements n'ont pas été enregistrés. Reconnecte-toi et réimporte le fichier."));
-    // Marquer tous les élèves payés comme "consommés" (pour le grisage côté élève)
-    const consumedMaj = {};
-    for(const m of matches){
-      const v = getVotes().find(x => x.classe === m.eleve.classe && x.nom === m.eleve.nom);
-      if(v && v.statut_paiement === 'paye'){
-        consumedMaj[m.eleve.classe + '/' + m.eleve.nom] = true;
-      }
-    }
-    if(Object.keys(consumedMaj).length){
-      fetch(DB_URL + '/consumed.json?auth=' + adminToken, {method:'PATCH', body:JSON.stringify(consumedMaj)})
-        .catch(() => {});
-    }
+  }
+  // Marquer TOUS les élèves payés comme "consommés" pour le grisage côté élève
+  // (même ceux déjà payés : c'est l'occasion de resynchroniser /consumed)
+  const consumedMaj = {};
+  for(const m of matches){
+    // Un match est présent dans le CSV avec statut Validé, donc on le considère payé
+    consumedMaj[m.eleve.classe + '/' + m.eleve.nom] = true;
+  }
+  if(Object.keys(consumedMaj).length){
+    fetch(DB_URL + '/consumed.json?auth=' + adminToken, {method:'PATCH', body:JSON.stringify(consumedMaj)})
+      .catch(() => {});
   }
 
   // Affiche le rapport
