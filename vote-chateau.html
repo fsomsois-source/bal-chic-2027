@@ -2518,9 +2518,13 @@ function renderClassesPanel(votes){
       if(v){
         if(v.participation === 'non'){
           statut = '<span style="color:#ff9090;font-style:italic;">Ne participe pas</span>';
-        } else if(v.statut_paiement === 'paye' && v.title){
-          const t = (v.title||'').substring(0,28) + (v.title && v.title.length > 28 ? '...' : '');
-          statut = `<span class="song">${t}</span> <span style="color:#a0ffa0;font-weight:700;margin-left:.3rem;">✓</span>`;
+        } else if(v.statut_paiement === 'paye'){
+          if(v.title){
+            const t = (v.title||'').substring(0,28) + (v.title && v.title.length > 28 ? '...' : '');
+            statut = `<span class="song">${t}</span> <span style="color:#a0ffa0;font-weight:700;margin-left:.3rem;">✓</span>`;
+          } else {
+            statut = '<span style="color:#a0ffa0;font-weight:700;">✓ Payé</span>';
+          }
         } else if(v.statut_paiement === 'en_attente'){
           statut = '<span style="color:#ffb020;font-style:italic;">⏳ En attente de paiement</span>';
         } else if(v.statut_paiement === 'echoue'){
