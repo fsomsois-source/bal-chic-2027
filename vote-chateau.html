@@ -1564,6 +1564,7 @@ let state = {
 
 const STORAGE_VOTES = 'balchateau2027_votes';
 let adminVotes = [];
+let allEntries = [];  // Toutes les entrées Firebase (y compris doublons) pour affichage admin
 let adminToken = null;
 let doublons = [];
 function getVotes(){ return adminVotes; }
@@ -1575,9 +1576,10 @@ async function envoyer(entry){
   try{
     const r = await fetch(DB_URL + '/reponses.json', {method:'POST', body:JSON.stringify(entry)});
     if(!r.ok) throw new Error(r.status);
-    // Marquer le nom comme "consommé" pour qu'il soit grisé chez les autres élèves,
-    // uniquement si l'inscription est définitive (payée) ou si refus explicite de participer.
-    if(entry.participation === 'non' || entry.statut_paiement === 'paye'){
+    // Marque le nom comme "consommé" dès l'envoi pour empêcher une 2e inscription
+    // du même élève (même avant paiement). Si l'admin doit permettre une nouvelle
+    // inscription, il peut supprimer l'entrée depuis le dashboard.
+    if(entry.classe && entry.nom){
       marquerConsumed(entry.classe, entry.nom);
     }
     return true;
@@ -1981,6 +1983,7 @@ async function chargerReponses(){
   Object.values(await rl.json() || {}).forEach(chargerListes);
   const vus = new Map();
   doublons = [];
+  allEntries = [];
   Object.entries(data).sort((a,b)=>a[1].timestamp - b[1].timestamp).forEach(([id,v])=>{
     const o = {id};
     Object.entries(v).forEach(([k,x])=>{ o[k] = typeof x === 'string' ? (/^https:\/\/[^\s"'<>]+$/.test(x) ? x : propre(x)) : x; });
@@ -1988,8 +1991,20 @@ async function chargerReponses(){
     ['cover','preview'].forEach(k=>{ if(o[k] && !/^https:\/\//.test(o[k])) o[k] = ''; });
     if(!(ELEVES[o.classe] || []).some(n => propre(n) === o.nom)) return;
     o.nom = ELEVES[o.classe].find(n => propre(n) === o.nom);
+    allEntries.push(o);
     const cle = o.classe + '|' + o.nom;
-    if(vus.has(cle)) doublons.push(o); else vus.set(cle, o);
+    if(vus.has(cle)){
+      doublons.push(o);
+      // Si l'entrée vue est en_attente et la nouvelle est payée, on prend la payée comme "canonique"
+      const existing = vus.get(cle);
+      if(existing.statut_paiement !== 'paye' && o.statut_paiement === 'paye'){
+        doublons.push(existing);
+        doublons.splice(doublons.indexOf(o), 1);
+        vus.set(cle, o);
+      }
+    } else {
+      vus.set(cle, o);
+    }
   });
   adminVotes = [...vus.values()];
 }
@@ -2034,7 +2049,7 @@ function renderDashboard(){
     ${echoues.length > 0 ? `<div class="stat-card"><div class="stat-label" style="color:#ff9090;">Échecs paiement</div><div class="stat-value" style="color:#ff9090;">${echoues.length}</div></div>` : ''}
     <div class="stat-card"><div class="stat-label">Non participants</div><div class="stat-value" style="color:#ff9090;">${nonParticipants.length}</div></div>
     <div class="stat-card"><div class="stat-label">Titres uniques</div><div class="stat-value">${uniqueTracks}</div></div>
-    ${doublons.length > 0 ? `<div class="stat-card"><div class="stat-label">Doublons à vérifier</div><div>${doublons.map(d=>d.nom+' ('+d.classe+')').join(', ')}</div></div>` : ''}
+    ${doublons.length > 0 ? `<div class="stat-card" style="border-color:#ff6060;"><div class="stat-label" style="color:#ff6060;">Doublons à supprimer (${doublons.length})</div><div style="font-size:.8rem;text-align:left;margin-top:.4rem;">${doublons.map(d=>`<div style="margin:.2rem 0;display:flex;justify-content:space-between;gap:.3rem;align-items:center;"><span>${d.nom} <span style="opacity:.6;">(${d.classe}, ${d.statut_paiement})</span></span><button onclick="supprimerEntree('${d.id}','${d.classe.replace(/'/g,"\\'")}','${d.nom.replace(/'/g,"\\'")}')" style="background:transparent;border:1px solid #ff6060;color:#ff6060;cursor:pointer;padding:.1rem .4rem;border-radius:2px;font-size:.75rem;">🗑</button></div>`).join('')}</div></div>` : ''}
     <div class="stat-card"><div class="stat-label">Rois candidats</div><div class="stat-value">${candRoi}</div></div>
     <div class="stat-card"><div class="stat-label">Reines candidates</div><div class="stat-value">${candReine}</div></div>
     ${candInconnu > 0 ? `<div class="stat-card" style="border-color:#ffb020;"><div class="stat-label" style="color:#ffb020;">Genre à définir</div><div class="stat-value" style="color:#ffb020;">${candInconnu}</div></div>` : ''}
@@ -2188,23 +2203,46 @@ function renderPlaylist(votes){
 function renderClassesPanel(votes){
   const box = document.getElementById('classesContent');
   const allClasses = [...CLASSES_PREM, ...CLASSES_TLE];
+  // On utilise allEntries (toutes les entrées Firebase) pour révéler les doublons éventuels,
+  // pas adminVotes qui est dédupliqué.
+  const source = (allEntries && allEntries.length) ? allEntries : votes;
   let html = '';
   allClasses.forEach(c=>{
     const eleves = ELEVES[c] || [];
-    const classVotes = votes.filter(v=>v.classe === c);
-    const nbPayes = classVotes.filter(v=>v.statut_paiement === 'paye').length;
-    const nbAttente = classVotes.filter(v=>v.statut_paiement === 'en_attente').length;
-    const nbNon = classVotes.filter(v=>v.participation === 'non').length;
+    const classVotes = source.filter(v=>v.classe === c);
+    // Compteurs calculés sur les ENTRÉES UNIQUES (1 par élève) pour cohérence
+    const uniques = new Map();
+    classVotes.forEach(v=>{
+      const existing = uniques.get(v.nom);
+      if(!existing || (existing.statut_paiement !== 'paye' && v.statut_paiement === 'paye')){
+        uniques.set(v.nom, v);
+      }
+    });
+    const uniqueArr = [...uniques.values()];
+    const nbPayes = uniqueArr.filter(v=>v.statut_paiement === 'paye').length;
+    const nbAttente = uniqueArr.filter(v=>v.statut_paiement === 'en_attente').length;
+    const nbNon = uniqueArr.filter(v=>v.participation === 'non').length;
     html += `<div class="class-card">
-      <h3>${c} <span style="font-size:.85rem;color:var(--or);opacity:.8;">(${classVotes.length}/${eleves.length})</span>
+      <h3>${c} <span style="font-size:.85rem;color:var(--or);opacity:.8;">(${uniqueArr.length}/${eleves.length})</span>
       ${nbPayes > 0 ? `<span style="font-size:.8rem;color:#a0ffa0;margin-left:.5rem;">✓ ${nbPayes}</span>` : ''}
       ${nbAttente > 0 ? `<span style="font-size:.8rem;color:#ffb020;margin-left:.3rem;">⏳ ${nbAttente}</span>` : ''}
       ${nbNon > 0 ? `<span style="font-size:.8rem;color:#ff9090;margin-left:.3rem;">✕ ${nbNon}</span>` : ''}
       </h3>`;
     eleves.forEach(n=>{
-      const v = classVotes.find(x=>x.nom === n);
-      let statut = '<span class="nothing">–</span>';
-      if(v){
+      // Toutes les entrées Firebase pour cet élève (révèle les doublons)
+      const entries = classVotes.filter(x=>x.nom === n);
+      if(entries.length === 0){
+        html += `<div class="class-row"><span>${n}</span><span class="nothing">–</span></div>`;
+        return;
+      }
+      // Trier : paye en premier, en_attente ensuite
+      entries.sort((a,b)=>{
+        if(a.statut_paiement === 'paye' && b.statut_paiement !== 'paye') return -1;
+        if(b.statut_paiement === 'paye' && a.statut_paiement !== 'paye') return 1;
+        return (a.timestamp||0) - (b.timestamp||0);
+      });
+      entries.forEach((v, idx)=>{
+        let statut = '';
         if(v.participation === 'non'){
           statut = '<span style="color:#ff9090;font-style:italic;">Ne participe pas</span>';
         } else if(v.statut_paiement === 'paye'){
@@ -2219,12 +2257,37 @@ function renderClassesPanel(votes){
         } else if(v.statut_paiement === 'echoue'){
           statut = '<span style="color:#ff9090;font-style:italic;">✕ Paiement échoué</span>';
         }
-      }
-      html += `<div class="class-row"><span>${n}</span>${statut}</div>`;
+        // Signale les doublons visuellement
+        const flagDoublon = entries.length > 1
+          ? `<span style="color:#ff6060;font-size:.75rem;margin-right:.3rem;" title="Doublon : ${entries.length} entrées pour cet élève">⚠ ${idx+1}/${entries.length}</span>`
+          : '';
+        const btnSupp = `<button class="btn-supp-entry" onclick="supprimerEntree('${v.id}','${c.replace(/'/g,"\\'")}','${n.replace(/'/g,"\\'")}')" title="Supprimer cette entrée" style="background:transparent;border:1px solid #ff6060;color:#ff6060;cursor:pointer;padding:.1rem .4rem;margin-left:.4rem;border-radius:2px;font-size:.75rem;">🗑</button>`;
+        const nomAffiche = idx === 0 ? n : `<span style="opacity:.5">${n}</span>`;
+        html += `<div class="class-row"><span>${nomAffiche}</span><span style="display:flex;align-items:center;gap:.2rem;">${flagDoublon}${statut}${btnSupp}</span></div>`;
+      });
     });
     html += `</div>`;
   });
   box.innerHTML = html;
+}
+
+// Supprime une entrée de /reponses et nettoie /consumed si c'était la dernière
+async function supprimerEntree(id, classe, nom){
+  if(!id || !classe || !nom){ alert('Données manquantes'); return; }
+  if(!confirm('Supprimer définitivement cette entrée de ' + nom + ' (' + classe + ') ?')) return;
+  try{
+    const r = await fetch(DB_URL + '/reponses/' + id + '.json?auth=' + adminToken, {method:'DELETE'});
+    if(!r.ok) throw new Error(r.status);
+    // S'il ne reste plus d'entrée pour cet élève, on nettoie aussi /consumed
+    const restantes = adminVotes.filter(v => v.id !== id && v.classe === classe && v.nom === nom);
+    if(restantes.length === 0){
+      await fetch(DB_URL + '/consumed/' + encodeURIComponent(classe) + '/' + encodeURIComponent(nom) + '.json?auth=' + adminToken, {method:'DELETE'}).catch(()=>{});
+    }
+    // Rechargement
+    chargerReponses();
+  } catch(e){
+    alert("Échec de la suppression : " + (e.message || e) + "\nReconnecte-toi si besoin.");
+  }
 }
 
 function renderCandidatesPanel(votes){
