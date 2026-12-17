@@ -1247,6 +1247,10 @@ body::after{
         <em style="opacity:.75">Un seul choix par élève.</em><br>
         <small style="opacity:.7">Ton nom, ta classe et tes réponses servent uniquement à organiser le bal. Seuls les organisateurs les voient. Ils seront effacés après la soirée. Contact : somsois.english@gmail.com</small>
       </p>
+      <div style="margin:1.2rem auto 0;max-width:500px;padding:.9rem 1rem;background:rgba(90,26,42,.3);border:1px solid #c05030;border-radius:3px;text-align:center;font-family:'Cormorant Garamond',serif;font-size:1rem;line-height:1.5;color:#ffd0b0;">
+        ⚠ <strong>Important :</strong> le <strong>paiement des 5 €</strong> conditionne ton inscription.<br>
+        <span style="font-style:italic;">Si tu ne paies pas sous <strong>30 minutes</strong> après avoir choisi ta musique, ton inscription (musique, candidature, etc.) sera <strong>effacée automatiquement</strong>.</span>
+      </div>
       <div style="text-align:center;margin-top:1rem;">
         <button class="btn btn-primary" onclick="validerCode()">Entrer dans le bal</button>
       </div>
@@ -1388,20 +1392,19 @@ body::after{
     <!-- VUE 7 : ATTENTE CONFIRMATION -->
     <div class="view" id="viewAttente">
       <div style="text-align:center;padding:3rem 1rem;max-width:620px;margin:0 auto;">
-        <h1 class="titre-or" style="font-size:clamp(1.5rem,2.8vw,2rem);margin-top:2rem;">Inscription enregistrée</h1>
+        <h1 class="titre-or" style="font-size:clamp(1.5rem,2.8vw,2rem);margin-top:2rem;">Dernière étape : paiement</h1>
         <p class="merci-text">
-          Il te reste à payer les 5 € sur Helloasso.<br>
-          Tu recevras ensuite un <strong>mail de confirmation</strong> de leur part.<br><br>
+          Ton choix est enregistré mais <strong>ton inscription n'est pas encore validée</strong>.<br>
+          Finalise-la en payant les 5 € sur Helloasso.<br><br>
           <a class="btn btn-primary" id="lienPaiement">Payer 5,00 € sur Helloasso</a>
         </p>
+        <div style="margin:2rem auto 0;max-width:500px;padding:.9rem 1rem;background:rgba(90,26,42,.3);border:1px solid #c05030;border-radius:3px;text-align:center;font-family:'Cormorant Garamond',serif;font-size:1rem;line-height:1.5;color:#ffd0b0;">
+          ⚠ <strong>Attention :</strong> si tu ne paies pas dans les <strong>30 minutes</strong>, ton inscription (musique, candidature, etc.) sera <strong>effacée automatiquement</strong>. Tu devras tout recommencer.
+        </div>
         <div class="paiement-notes" style="margin-top:2rem;">
           <div class="paiement-note">
             <span class="note-ico">✦</span>
-            <span>Cette application va passer ton inscription à <strong>« Payé »</strong> dans un délai de <strong>24 h maximum</strong>. Pas d'inquiétude, c'est le temps qu'il faut pour que les paiements remontent côté organisateurs.</span>
-          </div>
-          <div class="paiement-note">
-            <span class="note-ico">✦</span>
-            <span>Tu peux fermer cette fenêtre. En cas de souci, contacte <strong>somsois.english@gmail.com</strong>.</span>
+            <span>Tu recevras un <strong>mail de confirmation</strong> de Helloasso dès que ton paiement est validé. En cas de souci, contacte <strong>somsois.english@gmail.com</strong>.</span>
           </div>
         </div>
         <div style="margin-top:2rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
@@ -2041,11 +2044,16 @@ function renderDashboard(){
   const PLACES_CHAPERONS = 10;
   const placesRestantes = Math.max(0, PLACES_CHAPERONS - chaperons.length);
 
+  // Compte les "en attente" par ancienneté
+  const maintenant = Date.now();
+  const DELAI_EN_ATTENTE_MS = 30 * 60 * 1000;  // 30 minutes
+  const enAttenteVieux = enAttente.filter(v => v.timestamp && (maintenant - v.timestamp) > DELAI_EN_ATTENTE_MS);
+  const enAttenteRecents = enAttente.filter(v => !enAttenteVieux.includes(v));
   document.getElementById('adminStats').innerHTML = `
-    <div class="stat-card"><div class="stat-label">Réponses</div><div class="stat-value">${votes.length} / ${totalEleves}</div></div>
+    <div class="stat-card"><div class="stat-label">Inscrits (payés)</div><div class="stat-value" style="color:#a0ffa0;">${payes.length} / ${totalEleves}</div></div>
     <div class="stat-card" style="border-color:var(--or);"><div class="stat-label" style="color:var(--or);">💰 Cagnotte</div><div class="stat-value" style="color:var(--or-clair);">${cagnotte.toFixed(0)} €</div></div>
-    <div class="stat-card"><div class="stat-label">Inscrits (payés)</div><div class="stat-value" style="color:#a0ffa0;">${payes.length}</div></div>
-    <div class="stat-card"><div class="stat-label">En attente</div><div class="stat-value" style="color:#ffb020;">${enAttente.length}</div></div>
+    ${enAttenteRecents.length > 0 ? `<div class="stat-card"><div class="stat-label">En cours de paiement (< 30 min)</div><div class="stat-value" style="color:#ffb020;">${enAttenteRecents.length}</div></div>` : ''}
+    ${enAttenteVieux.length > 0 ? `<div class="stat-card" style="border-color:#ff6060;"><div class="stat-label" style="color:#ff6060;">À nettoyer (> 30 min sans paiement)</div><div style="font-size:1.4rem;color:#ff9090;font-family:Cinzel Decorative,serif;font-weight:700;margin-top:.3rem;">${enAttenteVieux.length}</div><button onclick="nettoyerEnAttente()" style="margin-top:.6rem;background:transparent;border:1px solid #ff6060;color:#ff6060;cursor:pointer;padding:.3rem .8rem;border-radius:2px;font-size:.8rem;">🗑 Supprimer les ${enAttenteVieux.length}</button></div>` : ''}
     ${echoues.length > 0 ? `<div class="stat-card"><div class="stat-label" style="color:#ff9090;">Échecs paiement</div><div class="stat-value" style="color:#ff9090;">${echoues.length}</div></div>` : ''}
     <div class="stat-card"><div class="stat-label">Non participants</div><div class="stat-value" style="color:#ff9090;">${nonParticipants.length}</div></div>
     <div class="stat-card"><div class="stat-label">Titres uniques</div><div class="stat-value">${uniqueTracks}</div></div>
@@ -2269,6 +2277,32 @@ function renderClassesPanel(votes){
     html += `</div>`;
   });
   box.innerHTML = html;
+}
+
+// Nettoie en lot tous les "en_attente" de plus de 30 minutes
+async function nettoyerEnAttente(){
+  const maintenant = Date.now();
+  const DELAI = 30 * 60 * 1000;
+  const aSupprimer = (allEntries || adminVotes).filter(v =>
+    v.statut_paiement === 'en_attente' && v.timestamp && (maintenant - v.timestamp) > DELAI
+  );
+  if(aSupprimer.length === 0){ alert('Aucune inscription à nettoyer.'); return; }
+  if(!confirm('Supprimer ' + aSupprimer.length + ' inscription(s) en attente depuis plus de 30 minutes ?')) return;
+
+  let erreurs = 0;
+  for(const v of aSupprimer){
+    try{
+      const r = await fetch(DB_URL + '/reponses/' + v.id + '.json?auth=' + adminToken, {method:'DELETE'});
+      if(!r.ok) throw 0;
+      // Nettoie /consumed si plus aucune entrée restante pour cet élève
+      const restantes = (allEntries || adminVotes).filter(x => x.id !== v.id && x.classe === v.classe && x.nom === v.nom);
+      if(restantes.length === 0){
+        await fetch(DB_URL + '/consumed/' + encodeURIComponent(v.classe) + '/' + encodeURIComponent(v.nom) + '.json?auth=' + adminToken, {method:'DELETE'}).catch(()=>{});
+      }
+    } catch(e){ erreurs++; }
+  }
+  alert((aSupprimer.length - erreurs) + ' inscription(s) supprimée(s)' + (erreurs ? ' (' + erreurs + ' échec(s))' : '') + '.');
+  chargerReponses().then(renderDashboard);
 }
 
 // Supprime une entrée de /reponses et nettoie /consumed si c'était la dernière
