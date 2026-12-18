@@ -2553,10 +2553,28 @@ function traiterCSVHelloasso(text, nomFichier){
   }
 
   const maj = {};
-  let nouveauxPayes = 0, dejaPayes = 0;
+  let nouveauxPayes = 0, dejaPayes = 0, creees = 0;
+  const creationsPromises = [];
   for(const m of matches){
     const v = getVotes().find(x => x.classe === m.eleve.classe && x.nom === m.eleve.nom);
-    if(!v){ nonMatches.push({prenom:m.prenomCSV, nom:m.nomCSV, classe:m.classeCSV}); continue; }
+    if(!v){
+      // Pas d'entrée Firebase : l'élève a payé sur Helloasso sans passer par l'app.
+      // On crée automatiquement une entrée payée pour ne pas la perdre.
+      const nouvelleEntree = {
+        classe: m.eleve.classe, nom: m.eleve.nom,
+        participation: 'oui', statut_paiement: 'paye',
+        montant: 5, candidature: 'non', chaperon: 'non',
+        source: 'helloasso_import_auto',
+        timestamp: {'.sv':'timestamp'}
+      };
+      creationsPromises.push(
+        fetch(DB_URL + '/reponses.json?auth=' + adminToken, {
+          method:'POST', body:JSON.stringify(nouvelleEntree)
+        }).catch(()=>{})
+      );
+      creees++;
+      continue;
+    }
     if(v.statut_paiement === 'paye'){ dejaPayes++; continue; }
     v.statut_paiement = 'paye'; v.montant = 5;
     maj[v.id + '/statut_paiement'] = 'paye';
@@ -2567,6 +2585,9 @@ function traiterCSVHelloasso(text, nomFichier){
     fetch(DB_URL + '/reponses.json?auth=' + adminToken, {method:'PATCH', body:JSON.stringify(maj)})
       .then(r => { if(!r.ok) throw 0; })
       .catch(() => alert("Les paiements n'ont pas été enregistrés. Reconnecte-toi et réimporte le fichier."));
+  }
+  if(creationsPromises.length){
+    Promise.all(creationsPromises).then(() => chargerReponses().then(renderDashboard));
   }
   // Marquer TOUS les élèves payés comme "consommés" pour le grisage côté élève
   // (même ceux déjà payés : c'est l'occasion de resynchroniser /consumed)
@@ -2582,9 +2603,10 @@ function traiterCSVHelloasso(text, nomFichier){
 
   // Affiche le rapport
   let html = '<div class="rep-summary">';
-  html += '<div><span class="rep-kpi">' + nouveauxPayes + '</span> nouvelles inscriptions marquées comme <strong class="rep-ok">payées</strong></div>';
+  html += '<div><span class="rep-kpi">' + nouveauxPayes + '</span> inscription(s) existante(s) passée(s) à <strong class="rep-ok">payé</strong></div>';
+  if(creees > 0) html += '<div><span class="rep-kpi">' + creees + '</span> nouvelle(s) inscription(s) <strong class="rep-ok">créée(s) automatiquement</strong> (élèves qui ont payé sans passer par l\'app)</div>';
   if(dejaPayes > 0) html += '<div>' + dejaPayes + ' déjà marquées payées (ignorées)</div>';
-  if(nonMatches.length > 0) html += '<div class="rep-warn">' + nonMatches.length + ' ligne(s) sans correspondance dans la liste des élèves</div>';
+  if(nonMatches.length > 0) html += '<div class="rep-warn">' + nonMatches.length + ' ligne(s) avec un nom introuvable dans la liste officielle des élèves</div>';
   if(ignores.length > 0) html += '<div style="opacity:.75">' + ignores.length + ' ligne(s) avec statut non validé (ignorées)</div>';
   html += '<div style="opacity:.6;margin-top:.5rem;font-size:.85rem">Fichier : ' + propre(nomFichier) + ' · ' + total + ' ligne(s) analysées</div>';
   html += '</div>';
