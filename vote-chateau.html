@@ -2423,49 +2423,66 @@ function trouverColonne(headers, motsCles){
 }
 
 // Cherche un élève dans la liste officielle
+// Tolérant : accents, casse, prénom/nom inversés, classe erronée
 function chercherEleve(prenom, nom, classeNorm){
   const pn = normaliserNom(prenom);
   const nn = normaliserNom(nom);
   if(!pn && !nn) return null;
 
-  // Si la classe est précisée on cherche d'abord dans cette classe
-  const classesACherche = [];
-  if(classeNorm){
-    for(const c of Object.keys(ELEVES)){
-      if(normaliserClasse(c) === classeNorm){ classesACherche.push(c); break; }
+  // Liste ordonnée des classes à parcourir : d'abord la classe précisée (si trouvée),
+  // puis toutes les autres (au cas où la classe Helloasso serait erronée)
+  const classesPrioritaires = [];
+  const classesAutres = [];
+  for(const c of Object.keys(ELEVES)){
+    if(classeNorm && normaliserClasse(c) === classeNorm){
+      classesPrioritaires.push(c);
+    } else {
+      classesAutres.push(c);
     }
   }
-  if(classesACherche.length === 0) classesACherche.push(...Object.keys(ELEVES));
+  const classesACherche = classesPrioritaires.concat(classesAutres);
 
-  // Essaye match exact d'abord
+  // Prépare la liste des élèves avec prénom/nom déjà normalisés
+  const tousEleves = [];
   for(const cls of classesACherche){
     for(const eleve of ELEVES[cls]){
       const parts = eleve.split(' ');
-      // prénom = début, nom = fin (premiers mots avec majuscule capitalisée = prénom)
-      // Identification du NOM dans le nom complet : mots en majuscules
       const motsNom = parts.filter(p => p === p.toUpperCase() && /[A-Z]/.test(p));
       const motsPrenom = parts.filter(p => !(p === p.toUpperCase() && /[A-Z]/.test(p)));
-      const prenomEleve = normaliserNom(motsPrenom.join(' '));
-      const nomEleve = normaliserNom(motsNom.join(' '));
-      // Match exact
-      if(prenomEleve === pn && nomEleve === nn) return { classe: cls, nom: eleve, score: 100 };
-      // Nom seul si prénom vide
-      if(!pn && nomEleve === nn) return { classe: cls, nom: eleve, score: 80 };
-      if(!nn && prenomEleve === pn) return { classe: cls, nom: eleve, score: 60 };
+      tousEleves.push({
+        cls, eleve,
+        prenomEleve: normaliserNom(motsPrenom.join(' ')),
+        nomEleve: normaliserNom(motsNom.join(' ')),
+        prioritaire: classesPrioritaires.includes(cls)
+      });
     }
   }
-  // Essaye match partiel (startsWith) si strict échoue
-  for(const cls of classesACherche){
-    for(const eleve of ELEVES[cls]){
-      const parts = eleve.split(' ');
-      const motsNom = parts.filter(p => p === p.toUpperCase() && /[A-Z]/.test(p));
-      const motsPrenom = parts.filter(p => !(p === p.toUpperCase() && /[A-Z]/.test(p)));
-      const prenomEleve = normaliserNom(motsPrenom.join(' '));
-      const nomEleve = normaliserNom(motsNom.join(' '));
-      if(pn && nn && (prenomEleve.includes(pn) || pn.includes(prenomEleve)) &&
-         (nomEleve.includes(nn) || nn.includes(nomEleve))){
-        return { classe: cls, nom: eleve, score: 70 };
-      }
+
+  // 1) Match exact direct (prénom↔prénom, nom↔nom)
+  for(const e of tousEleves){
+    if(e.prenomEleve === pn && e.nomEleve === nn) return { classe: e.cls, nom: e.eleve, score: e.prioritaire ? 100 : 90 };
+  }
+  // 2) Match exact inversé (le CSV a inversé prénom et nom)
+  for(const e of tousEleves){
+    if(e.prenomEleve === nn && e.nomEleve === pn) return { classe: e.cls, nom: e.eleve, score: e.prioritaire ? 95 : 85 };
+  }
+  // 3) Nom seul ou prénom seul
+  for(const e of tousEleves){
+    if(!pn && e.nomEleve === nn) return { classe: e.cls, nom: e.eleve, score: 80 };
+    if(!nn && e.prenomEleve === pn) return { classe: e.cls, nom: e.eleve, score: 60 };
+  }
+  // 4) Match partiel direct
+  for(const e of tousEleves){
+    if(pn && nn && (e.prenomEleve.includes(pn) || pn.includes(e.prenomEleve)) &&
+       (e.nomEleve.includes(nn) || nn.includes(e.nomEleve))){
+      return { classe: e.cls, nom: e.eleve, score: 70 };
+    }
+  }
+  // 5) Match partiel inversé
+  for(const e of tousEleves){
+    if(pn && nn && (e.prenomEleve.includes(nn) || nn.includes(e.prenomEleve)) &&
+       (e.nomEleve.includes(pn) || pn.includes(e.nomEleve))){
+      return { classe: e.cls, nom: e.eleve, score: 65 };
     }
   }
   return null;
