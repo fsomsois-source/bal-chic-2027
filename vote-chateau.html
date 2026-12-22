@@ -1995,7 +1995,7 @@ function renderDashboard(){
   const enAttente = participants.filter(v=>v.statut_paiement === 'en_attente');
   const echoues = participants.filter(v=>v.statut_paiement === 'echoue');
   const cagnotte = payes.reduce((s,v)=>s+(v.montant||5),0);
-  const uniqueTracks = new Set(payes.filter(v=>v.trackId).map(v=>v.trackId)).size;
+  const uniqueTracks = new Set(payes.filter(v=>v.trackId || v.title).map(v=>v.trackId || ((v.title||'').toLowerCase().trim() + '||' + (v.artist||'').toLowerCase().trim()))).size;
   // Seuls les candidats dont le paiement a été validé sont retenus
   const candidats = payes.filter(v=>v.candidature === 'oui');
   const candRoi = candidats.filter(v=>getGenre(v.nom) === 'h').length;
