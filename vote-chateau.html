@@ -2026,8 +2026,8 @@ function renderDashboard(){
     <div class="stat-card" style="border-color:${chaperons.length >= PLACES_CHAPERONS ? '#ff9090' : 'var(--or)'};"><div class="stat-label" style="color:${chaperons.length >= PLACES_CHAPERONS ? '#ff9090' : 'var(--or)'};">Parents chaperons</div><div class="stat-value" style="color:${chaperons.length >= PLACES_CHAPERONS ? '#ff9090' : 'var(--or-clair)'};">${chaperons.length} / ${PLACES_CHAPERONS}</div></div>
   `;
 
-  // La playlist officielle n'affiche que les morceaux des élèves qui ont payé
-  renderPlaylist(payes.filter(v=>v.trackId));
+  // La playlist officielle affiche tous les morceaux renseignés des élèves qui ont payé
+  renderPlaylist(payes.filter(v=>v.trackId || v.title));
   renderClassesPanel(votes);
   renderCandidatesPanel(payes);
   renderParticipationPanel(participants, nonParticipants, enAttente);
@@ -2127,14 +2127,15 @@ function renderPlaylist(votes){
     box.innerHTML = '<div class="admin-empty">Aucune proposition pour le moment.<br><br><em style="font-size:.9rem;">Seuls les morceaux proposés par les élèves ayant validé leur paiement apparaissent ici.</em></div>';
     return;
   }
-  // Grouper par trackId
+  // Grouper par trackId ou, à défaut, par titre+artiste (pour les titres saisis sans Deezer)
   const groups = {};
   votes.forEach(v=>{
-    if(!groups[v.trackId]){
-      groups[v.trackId] = { title:v.title, artist:v.artist, cover:v.cover, preview:v.preview, count:0, eleves:[] };
+    const key = v.trackId || ((v.title||'').toLowerCase().trim() + '||' + (v.artist||'').toLowerCase().trim());
+    if(!groups[key]){
+      groups[key] = { title:v.title, artist:v.artist, cover:v.cover, preview:v.preview, count:0, eleves:[] };
     }
-    groups[v.trackId].count++;
-    groups[v.trackId].eleves.push({nom:v.nom, classe:v.classe});
+    groups[key].count++;
+    groups[key].eleves.push({nom:v.nom, classe:v.classe});
   });
   const sorted = Object.values(groups).sort((a,b)=>b.count - a.count);
   let html = '<div class="playlist-list">';
@@ -2142,7 +2143,7 @@ function renderPlaylist(votes){
     html += `
       <div class="playlist-row">
         <div class="playlist-rank">${i+1}</div>
-        <img src="${t.cover}" alt="" class="playlist-cover" loading="lazy">
+        ${t.cover ? `<img src="${t.cover}" alt="" class="playlist-cover" loading="lazy">` : `<div class="playlist-cover" style="display:flex;align-items:center;justify-content:center;background:rgba(230,199,130,.1);color:var(--or-clair);font-family:'Cinzel Decorative',serif;">♪</div>`}
         <div style="min-width:0;">
           <div class="playlist-info-title">${(t.title||'').replace(/</g,'&lt;')}</div>
           <div class="playlist-info-artist">${(t.artist||'').replace(/</g,'&lt;')}</div>
